@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.27 --with-all-dependencies
+composer require hschottm/auriga:1.4.28 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -429,7 +429,7 @@ the safely rendered HTML. No additional database migration is required.
 ### Auriga-Lexikon mit Markdown-Dateien
 
 Im Lexikonmodul wählt **Lexikon-Darstellung** zwischen der bisherigen Liste,
-Abschnitten A bis Z und den Bereichen A–D, E–H, I–L, M–P, Q–T, U–X, Y–Z.
+Abschnitten A bis Z und den Bereichen A–D, E–H, I–L, M–P, Q–T, U–Z.
 Die Liste bleibt voreingestellt. Abschnittsansichten zeigen auch leere Buchstaben
 bzw. Bereiche mit einem Hinweis; eine vollständig leere Übersicht zeigt nur den
 bisherigen Leerhinweis. Umlaute und Akzente werden beim Grundbuchstaben eingeordnet,

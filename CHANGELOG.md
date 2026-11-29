@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.28 — 2026-11-29
+
+- Combine the final lexicon letter ranges into U–Z, yielding six alphabetical sections.
+
 ## 1.4.27 — 2026-11-29
 
 - Add configurable lexicon overview layouts: plain list, A–Z sections and four-letter ranges, with extensible Twig blocks and accent-aware grouping. Requires the `tl_module.aurigaLexiconLayout` schema field.
