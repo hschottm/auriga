@@ -62,5 +62,8 @@ class ModuleLexicon extends ModulePTW
         foreach ($entries as &$entry) $entry['url'] = $objPage->getFrontendUrl('/lexicon/'.rawurlencode($entry['alias']));
         unset($entry);
         $this->Template->entries = $entries;
+        $layout = in_array($this->aurigaLexiconLayout, ['letters', 'ranges'], true) ? $this->aurigaLexiconLayout : 'list';
+        $this->Template->lexiconLayout = $layout;
+        $this->Template->sections = LexiconSections::build($entries, $layout);
     }
 }

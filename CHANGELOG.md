@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.27 — 2026-11-29
+
+- Add configurable lexicon overview layouts: plain list, A–Z sections and four-letter ranges, with extensible Twig blocks and accent-aware grouping. Requires the `tl_module.aurigaLexiconLayout` schema field.
+
 ## 1.4.26 — 2026-11-28
 
 - Select Markdown files for lexicon entries; preserve existing database descriptions as a fallback until a file is assigned.

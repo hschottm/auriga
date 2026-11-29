@@ -92,11 +92,20 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['aurigaArchiveGroups'] = [
     'eval' => ['multiple' => true], 'sql' => 'blob NULL',
 ];
 
-$GLOBALS['TL_DCA']['tl_module']['palettes']['auriga_lexicon'] = '{title_legend},name,headline,type;{redirect_legend},jumpTo_broadcast;{template_legend:hide},aurigaTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['auriga_lexicon'] = '{title_legend},name,headline,type;{config_legend},aurigaLexiconLayout;{redirect_legend},jumpTo_broadcast;{template_legend:hide},aurigaTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
 
 $GLOBALS['TL_DCA']['tl_module']['fields']['jumpTo_lexicon'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_module']['jumpTo_lexicon'],
     'exclude' => true, 'inputType' => 'pageTree',
     'eval' => ['fieldType' => 'radio'],
     'sql' => "int(10) unsigned NOT NULL default 0",
+];
+
+$GLOBALS['TL_DCA']['tl_module']['fields']['aurigaLexiconLayout'] = [
+    'label' => &$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayout'],
+    'exclude' => true, 'inputType' => 'select',
+    'options' => ['list', 'letters', 'ranges'],
+    'reference' => &$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayouts'],
+    'eval' => ['tl_class' => 'w50'],
+    'sql' => "varchar(16) NOT NULL default 'list'",
 ];

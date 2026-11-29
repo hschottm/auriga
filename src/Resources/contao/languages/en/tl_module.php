@@ -65,3 +65,6 @@ $GLOBALS['TL_LANG']['tl_module']['adventure_story'] = 'Adventure story';
 $GLOBALS['TL_LANG']['tl_module']['auriga_no_results'] = 'No results found. Please change the search term or search field.';
 
 $GLOBALS['TL_LANG']['tl_module']['jumpTo_lexicon'] = ['Lexicon page', 'Page containing the Auriga lexicon for local Markdown links in broadcasts.'];
+
+$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayout'] = ['Lexicon layout', 'Layout of the alphabetical overview.'];
+$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayouts'] = ['list' => 'List', 'letters' => 'Sections A to Z', 'ranges' => 'Letter ranges A–D, E–H, …'];

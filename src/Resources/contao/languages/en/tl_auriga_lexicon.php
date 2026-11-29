@@ -12,3 +12,5 @@ $GLOBALS['TL_LANG']['tl_auriga_lexicon'] = [
 
 $GLOBALS['TL_LANG']['tl_auriga_lexicon']['markdownFile'] = ['Markdown file', 'Select the Markdown file for this entry. Relative links to assigned Markdown files become page links. Existing descriptions remain available until a file is selected.'];
 $GLOBALS['TL_LANG']['tl_auriga_lexicon']['fileUnavailable'] = 'The description is currently unavailable.';
+
+$GLOBALS['TL_LANG']['tl_auriga_lexicon']['sectionEmpty'] = 'No entries.';

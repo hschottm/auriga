@@ -12,9 +12,30 @@
     {% else %}
         {% block lexicon_list %}
         {% if entries|default is not empty %}
+            {% if lexiconLayout|default('list') != 'list' %}
+                {% block lexicon_sections %}
+                <div class="auriga-lexicon-sections auriga-lexicon-sections--{{ lexiconLayout }}">
+                    {% for section in sections %}
+                        {% block lexicon_section %}
+                        <section class="auriga-lexicon-section">
+                            {% block lexicon_section_heading %}<h2>{{ section.title }}</h2>{% endblock %}
+                            {% block lexicon_section_entries %}
+                            {% if section.entries is not empty %}
+                                <ul class="auriga-lexicon-list">
+                                    {% for item in section.entries %}<li><a href="{{ item.url }}">{{ item.term }}</a></li>{% endfor %}
+                                </ul>
+                            {% else %}<p class="auriga-lexicon-section-empty">{{ labels.sectionEmpty }}</p>{% endif %}
+                            {% endblock %}
+                        </section>
+                        {% endblock %}
+                    {% endfor %}
+                </div>
+                {% endblock %}
+            {% else %}
             <ul class="auriga-lexicon-list">
             {% for item in entries %}<li><a href="{{ item.url }}">{{ item.term }}</a></li>{% endfor %}
             </ul>
+            {% endif %}
         {% else %}<p>{{ labels.empty }}</p>{% endif %}
         {% endblock %}
     {% endif %}

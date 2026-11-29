@@ -56,3 +56,5 @@ uses a disposable in-memory SQLite database (requires `pdo_sqlite`) and the actu
 Contao/DBAL/CommonMark dependencies. It checks file UUID/path mapping, published
 lexicon aliases, broadcast date routes, legacy assignments, ambiguous and unsafe
 links, heading anchors and sidecar source context. No application database is used.
+
+`AURIGA_VENDOR_AUTOLOAD=/path/to/vendor/autoload.php php tests/lexicon-sections.php` checks alphabetical grouping and renders all three shipped Twig layouts, including empty and detail views (requires `intl`).
