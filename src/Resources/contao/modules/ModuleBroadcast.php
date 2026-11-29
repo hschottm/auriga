@@ -63,8 +63,8 @@ class ModuleBroadcast extends ModulePTW
 		$broadcastdate = \Contao\Input::get('broadcast');
 		$objAdventure = null;
 		if ($broadcastdate === null || $broadcastdate === '') return;
-		$broadcastdate = filter_var($broadcastdate, FILTER_VALIDATE_INT);
-		if ($broadcastdate === false) throw new \Contao\CoreBundle\Exception\PageNotFoundException('Invalid Auriga broadcast date');
+		$broadcastdate = is_string($broadcastdate) ? (new BroadcastRoutes(\Contao\System::getContainer()->get('database_connection')))->date($broadcastdate) : null;
+		if ($broadcastdate === null) throw new \Contao\CoreBundle\Exception\PageNotFoundException('Invalid Auriga broadcast date');
 		$this->Template->titlesong = null;
 		$this->session()->set('foundimages', '');
 		$arrProviders = $this->Database->prepare("SELECT * FROM tl_broadcast_provider")
@@ -198,7 +198,7 @@ class ModuleBroadcast extends ModulePTW
 				'files' => $arrFiles,
 				'songs' => $arrSongs,
 				'providers' => $foundproviders,
-				'url' => $objPageBroadcast->getFrontendUrl('/broadcast/' . $objBroadcast->id),
+				'url' => $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($objBroadcast->date)),
 				'id' => $objBroadcast->id
 			);
 		}
@@ -284,7 +284,7 @@ class ModuleBroadcast extends ModulePTW
 		}
 		else
 		{
-			$this->Template->nav_first_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . $firstBroadcast['date']);
+			$this->Template->nav_first_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($firstBroadcast['date']));
 		}
 		$lastBroadcast = $this->Database->prepare("SELECT * FROM tl_broadcast WHERE pid = ? ORDER BY sorting DESC")
 			->execute($objBroadcast->pid)
@@ -295,7 +295,7 @@ class ModuleBroadcast extends ModulePTW
 		}
 		else
 		{
-			$this->Template->nav_last_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . $lastBroadcast['date']);
+			$this->Template->nav_last_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($lastBroadcast['date']));
 		}
 		$nextBroadcast = $this->Database->prepare("SELECT * FROM tl_broadcast WHERE pid = ? AND `date` > ? ORDER BY sorting ASC")
 			->execute($objBroadcast->pid, $objBroadcast->date)
@@ -306,7 +306,7 @@ class ModuleBroadcast extends ModulePTW
 		}
 		else
 		{
-			$this->Template->nav_next_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . $nextBroadcast['date']);
+			$this->Template->nav_next_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($nextBroadcast['date']));
 		}
 		$prevBroadcast = $this->Database->prepare("SELECT * FROM tl_broadcast WHERE pid = ? AND `date` < ? ORDER BY sorting DESC")
 			->execute($objBroadcast->pid, $objBroadcast->date)
@@ -317,7 +317,7 @@ class ModuleBroadcast extends ModulePTW
 		}
 		else
 		{
-			$this->Template->nav_prev_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . $prevBroadcast['date']);
+			$this->Template->nav_prev_url = $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($prevBroadcast['date']));
 		}
 		$this->Template->nav_first_title = $GLOBALS['TL_LANG']['tl_module']['goto_first_broadcast'];
 		$this->Template->nav_prev_title = $GLOBALS['TL_LANG']['tl_module']['goto_previous_broadcast'];

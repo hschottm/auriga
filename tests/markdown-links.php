@@ -1,6 +1,6 @@
 <?php
 require getenv('AURIGA_VENDOR_AUTOLOAD') ?: dirname(__DIR__).'/vendor/autoload.php';
-foreach (['MarkdownFile','MarkdownLinkResolver','StoryMarkdown','StoryTranscript'] as $class) require __DIR__.'/../src/'.$class.'.php';
+foreach (['BroadcastRoutes','MarkdownFile','MarkdownLinkResolver','StoryMarkdown','StoryTranscript'] as $class) require __DIR__.'/../src/'.$class.'.php';
 use Hschottm\AurigaBundle\{MarkdownFile,MarkdownLinkResolver,StoryMarkdown,StoryTranscript};
 function check($ok,$message) { if (!$ok) throw new RuntimeException($message); }
 class LinkTestPage extends Contao\PageModel {
@@ -10,8 +10,9 @@ class LinkTestPage extends Contao\PageModel {
 $db=Doctrine\DBAL\DriverManager::getConnection(['driver'=>'pdo_sqlite','memory'=>true]);
 $db->executeStatement('CREATE TABLE tl_files (uuid BLOB, path TEXT)');
 $db->executeStatement('CREATE TABLE tl_auriga_lexicon (alias TEXT, markdownFile BLOB, published TEXT)');
-$db->executeStatement('CREATE TABLE tl_broadcast (id INTEGER, date INTEGER, files BLOB)');
+$db->executeStatement('CREATE TABLE tl_broadcast (id INTEGER, date INTEGER, files BLOB, pid INTEGER, chapter INTEGER, hour INTEGER, routeAlias TEXT)');
 $db->executeStatement('CREATE TABLE tl_broadcast_file (pid INTEGER, filename TEXT)');
+$db->executeStatement('CREATE TABLE tl_adventure (id INTEGER, numbering INTEGER)');
 $person=hex2bin('00112233445516778899aabbccddeeff');
 $recording=hex2bin('112233445566178899aabbccddeeff00');
 $db->insert('tl_files',['uuid'=>$person,'path'=>'files/ptw/Lexikon/Rita Stefanidis.md']);
@@ -20,7 +21,27 @@ $db->insert('tl_auriga_lexicon',['alias'=>'rita','markdownFile'=>$person,'publis
 $db->insert('tl_broadcast',['id'=>42,'date'=>730000000,'files'=>serialize([$recording])]);
 $db->insert('tl_broadcast_file',['pid'=>42,'filename'=>'files/ptw/030/ptw_3001_2.mp3']);
 $make=fn()=>new MarkdownLinkResolver($db,'files',new LinkTestPage('/lexikon'),new LinkTestPage('/sendung'));
+$db->insert('tl_adventure',['id'=>9,'numbering'=>69]);
+$db->insert('tl_broadcast',['id'=>900,'pid'=>9,'chapter'=>1,'hour'=>2,'date'=>1083448800]);
 $resolver=$make();
+check($resolver->resolve('../ptw/069/ptw_6901_2','files/Lexikon/Test.md')==='/sendung/broadcast/6901','Extensionless logical adventure reference');
+check($resolver->resolve('../ptw/069/ptw_6901_2.md#text','files/Lexikon/Test.md')==='/sendung/broadcast/6901#text','Logical MD reference');
+check($resolver->resolve('../ptw/068/ptw_6901_2','files/Lexikon/Test.md')===null,'Mismatched adventure');
+check($resolver->resolve('../ptw/069/ptw_6902_2','files/Lexikon/Test.md')===null,'Unknown episode');
+
+$db->insert('tl_broadcast',['id'=>901,'pid'=>9,'chapter'=>1,'hour'=>2,'date'=>1083448801]);
+check($make()->resolve('../ptw/069/ptw_6901_2','files/Lexikon/Test.md')===null,'Ambiguous logical episode');
+$db->delete('tl_broadcast',['id'=>901]);
+$db->insert('tl_broadcast',['id'=>902,'pid'=>9,'chapter'=>1,'hour'=>1,'date'=>1083448800]);
+$routes=new Hschottm\AurigaBundle\BroadcastRoutes($db);
+check($routes->date('6901')==='1083448800' && $routes->alias(1083448800)==='6901','Both hours share route');
+check($routes->date('1083448800')==='1083448800' && $routes->date('../bad')===null,'Legacy and invalid route');
+$db->insert('tl_broadcast',['id'=>903,'pid'=>9,'chapter'=>1,'hour'=>2,'date'=>1083449900,'routeAlias'=>'6901s1']);
+$routes=new Hschottm\AurigaBundle\BroadcastRoutes($db);
+check($routes->date('6901s1')==='1083449900' && $routes->alias(1083448800)==='6901','Special alias');
+$db->insert('tl_broadcast',['id'=>904,'pid'=>9,'chapter'=>1,'hour'=>2,'date'=>1083459900,'routeAlias'=>'6901s1']);
+$routes=new Hschottm\AurigaBundle\BroadcastRoutes($db);
+check($routes->date('6901s1')===null && $routes->alias(1083449900)==='1083449900','Duplicate special aliases fail safely');
 $source='files/ptw/030/ptw_3001_2.md';
 check($resolver->resolve('../Lexikon/Rita%20Stefanidis.md#herkunft',$source)==='/lexikon/lexicon/rita#herkunft','Lexicon by UUID and alias');
 check($resolver->resolve('../030/ptw_3001_2.md','files/ptw/Lexikon/Rita Stefanidis.md')==='/sendung/broadcast/730000000','Broadcast date route, duplicate references');

@@ -144,7 +144,7 @@ class ModuleBroadcastList extends ModulePTW
                 'audioChapters' => $audioChapters,
                 'audioStories' => $audioStories,
 				'providers' => $foundproviders,
-				'url' => $objPageBroadcast->getFrontendUrl('/broadcast/' . $objBroadcast->date),
+				'url' => $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($objBroadcast->date)),
 				'id' => $objBroadcast->id
 			);
 		}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.29 — 2026-11-29
+
+- Add adventure/episode broadcast routes and explicit stable special aliases, update generated links, and retain legacy date routes. Requires `tl_broadcast.routeAlias`.
+
+- Resolve extensionless PTW transcript links and fall back to adventure number, episode and hour when an exact recording assignment is unavailable. Generate readable broadcast routes when unambiguous; retain legacy date URLs as a fallback.
+
 ## 1.4.28 — 2026-11-29
 
 - Combine the final lexicon letter ranges into U–Z, yielding six alphabetical sections.

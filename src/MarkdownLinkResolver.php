@@ -13,6 +13,7 @@ use Doctrine\DBAL\Connection;
 final class MarkdownLinkResolver
 {
     private array $targets = [];
+    private ?BroadcastRoutes $routes = null;
     private ?array $recordings = null;
 
     public function __construct(private Connection $db, private string $uploadPath, private ?PageModel $lexiconPage, private ?PageModel $broadcastPage) {}
@@ -24,6 +25,7 @@ final class MarkdownLinkResolver
         $parts = parse_url($url);
         if ($parts === false) return null;
         $path = rawurldecode($parts['path'] ?? '');
+        if (preg_match('~(?:^|/)ptw_[0-9]{4,}_[12]$~', $path)) $path .= '.md';
         if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'md') return $url;
         $target = self::relativePath($source, $path, $this->uploadPath);
         if ($target === null) return null;
@@ -64,8 +66,17 @@ final class MarkdownLinkResolver
         }
         $dates = $this->recordings[$mp3] ?? [];
         if (is_string($uuid)) $dates += $this->recordings[$uuid] ?? [];
+        // References can use the archive's logical PTW path without an exact file assignment.
+        if ($dates === [] && preg_match('~(?:^|/)ptw/([0-9]+)/ptw_([0-9]+)([0-9]{2})_([12])\.md$~', $path, $match)
+            && (int) $match[1] === (int) $match[2]) {
+            $matches = $this->db->fetchFirstColumn(
+                'SELECT DISTINCT b.`date` FROM tl_broadcast b JOIN tl_adventure a ON a.id=b.pid WHERE a.numbering=? AND b.chapter=? AND b.hour=?',
+                [(int) $match[2], (int) $match[3], (int) $match[4]]
+            );
+            foreach ($matches as $date) $dates[(string) $date] = true;
+        }
         // The broadcast module routes by broadcast DATE, not tl_broadcast.id.
-        return count($dates) === 1 ? $this->broadcastPage->getFrontendUrl('/broadcast/'.rawurlencode((string) array_key_first($dates))) : null;
+        return count($dates) === 1 ? $this->broadcastPage->getFrontendUrl('/broadcast/'.rawurlencode(($this->routes ??= new BroadcastRoutes($this->db))->alias((string) array_key_first($dates)))) : null;
     }
 
     private function addRecording(mixed $reference, mixed $date): void

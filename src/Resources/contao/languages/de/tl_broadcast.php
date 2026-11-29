@@ -30,3 +30,5 @@ $GLOBALS['TL_LANG']['tl_broadcast']['error_length']     = 'Geben Sie die Länge 
 $GLOBALS['TL_LANG']['tl_broadcast']['tstamp']     = array('Zuletzt geändert', 'Datum der letzten Änderung der Sendung');
 $GLOBALS['TL_LANG']['tl_broadcast']['import']     = array('Import', 'Import');
 
+
+$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'] = ['URL-Alias', 'Optional, z. B. 6902s1. Leer: Abenteuer- und Folgennummer automatisch. Gilt für alle Stunden desselben Sendungsdatums.'];

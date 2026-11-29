@@ -30,3 +30,5 @@ $GLOBALS['TL_LANG']['tl_broadcast']['error_length']     = 'Please enter the leng
 $GLOBALS['TL_LANG']['tl_broadcast']['tstamp']     = array('Revision date', 'Revision date of the broadcast');
 $GLOBALS['TL_LANG']['tl_broadcast']['import']     = array('Import', 'Import');
 
+
+$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'] = ['URL alias', 'Optional, e.g. 6902s1. Leave empty for adventure and episode numbering. Applies to all hours on the same broadcast date.'];

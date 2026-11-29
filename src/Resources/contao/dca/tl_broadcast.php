@@ -88,7 +88,7 @@ $GLOBALS['TL_DCA']['tl_broadcast'] = array
 	'palettes' => array
 	(
 		'__selector__'                => array('story'),
-		'default'                     => '{title_legend},title,date,hour,chapter;{special_legend},story,special;{recording_legend},length,complete,providers,frequency,samplerate,files',
+		'default'                     => '{title_legend},title,date,hour,chapter,routeAlias;{special_legend},story,special;{recording_legend},length,complete,providers,frequency,samplerate,files',
 	),
 
 	'subpalettes' => array
@@ -280,3 +280,15 @@ class tl_broadcast extends \Contao\Backend
 
 
 \Hschottm\AurigaBundle\DatabaseSchema::apply('tl_broadcast');
+
+$GLOBALS['TL_DCA']['tl_broadcast']['fields']['routeAlias'] = [
+    'label' => &$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'],
+    'inputType' => 'text', 'exclude' => true,
+    'eval' => ['maxlength' => 32, 'tl_class' => 'w50'],
+    'sql' => "varchar(32) NOT NULL default ''",
+    'save_callback' => [static function ($value) {
+        $value = trim((string) $value);
+        if ($value !== '' && !preg_match('/^[0-9]{4,6}(?:s[1-9][0-9]*)?$/D', $value)) throw new \InvalidArgumentException('Expected broadcast alias such as 6902 or 6902s1.');
+        return $value;
+    }],
+];

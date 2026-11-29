@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.28 --with-all-dependencies
+composer require hschottm/auriga:1.4.29 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -478,8 +478,9 @@ Leerzeichen in Linkzielen als `%20` schreiben. Auriga ordnet Lexikon-Dateien üb
 ihre Dateiauswahl dem veröffentlichten Eintrag zu und verwendet dessen aktuellen
 Alias, beispielsweise `/lexikon/lexicon/orbia`. Eine Transkriptdatei wird über die
 gleichnamige MP3 und deren Sendungszuordnung aufgelöst, beispielsweise
-`/sendung/broadcast/730000000`. Der bestehende Sendungsrouter verwendet das
-Sendungsdatum als numerische Kennung, nicht die Datenbank-ID. Moderne UUID-Auswahl
+`/sendung/broadcast/730000000`. Alte Sendungsadressen verwenden das
+Sendungsdatum als numerische Kennung, nicht die Datenbank-ID. Neue Links bevorzugen
+die unten beschriebenen lesbaren Sendungsadressen. Moderne UUID-Auswahl
 und historische Dateizuordnungen werden berücksichtigt; die Transkriptdatei selbst
 muss für diesen Link nicht in `tl_files` registriert sein.
 
@@ -646,3 +647,25 @@ the configured Contao upload directory. No remote URLs or archive scans are used
 The broadcast detail module disables page/client caching so edits, additions,
 and removal of sidecars take effect on the next request. Clear the production
 cache once when deploying this feature to remove pages cached by older releases.
+
+Relative Sendungsverweise wie `../ptw/069/ptw_6901_2` funktionieren auch ohne
+`.md`. Wenn keine genaue Dateizuordnung vorliegt, ermittelt Auriga die Sendung
+über Abenteuernummer 69, Folge (`chapter`) 1 und Stunde 2. Der Ordner und die
+Abenteuernummer im Dateinamen müssen übereinstimmen. Nur ein eindeutiges
+Sendungsdatum wird verlinkt; die Markdown-Datei selbst wird nicht verändert.
+
+### Lesbare Sendungsadressen
+
+Sendungslinks verwenden jetzt Abenteuer- und Folgennummer mit jeweils mindestens
+zwei Stellen: `/sendung/broadcast/6902` (Abenteuer 69, Folge 2), `0103`
+(Abenteuer 1, Folge 3). Beide Stunden werden weiter auf derselben Seite angezeigt.
+Bisherige Zeitstempel-URLs bleiben erreichbar. Listen, Breadcrumbs, Navigation und
+Markdown-Verweise verwenden die neuen Adressen, sofern sie eindeutig sind.
+
+Für Sondersendungen im Sendungseditor **URL-Alias** eintragen, z. B. `6902s1`
+oder `6902s2`. Die Zusätze werden ausdrücklich vergeben, nicht bei jedem Aufruf
+neu durchnummeriert. Ein Alias an einer Stunde gilt für das gesamte Sendungsdatum;
+weitere Stunden müssen leer bleiben oder denselben Alias enthalten. Bei mehrfach
+vergebenen Aliasen, widersprüchlichen Angaben oder nicht eindeutigen regulären
+Folgen bleibt der Zeitstempel-Link erhalten. Die neue Spalte
+`tl_broadcast.routeAlias` erfordert `contao:migrate` beim Update.

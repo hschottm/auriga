@@ -14,6 +14,17 @@ use Contao\PageModel;
  */
 class ModulePTW extends \Contao\Module
 {
+    protected static function broadcastRoute($date): string
+    {
+        static $routes;
+        $routes ??= new \WeakMap();
+        $container = \Contao\System::getContainer();
+        $request = $container->get('request_stack')->getCurrentRequest();
+        $key = $request ?? $container;
+        $routes[$key] ??= new BroadcastRoutes($container->get('database_connection'));
+        return $routes[$key]->alias($date);
+    }
+
     protected function isBackendRequest(): bool
     {
         $container = \Contao\System::getContainer();
@@ -166,7 +177,7 @@ class ModulePTW extends \Contao\Module
 		{
 			$path[] = array('title' => $arrAdventure['numbering'] . '. ' . $arrAdventure['title'], 'url' => $objPageAdventure->getFrontendUrl('/adventure/' . $arrAdventure['id']));
 		}
-		$path[] = array('title' => $arrBroadcast['chapter'] . '. ' . $arrBroadcast['title'], 'url' => $objPageBroadcast->getFrontendUrl('/broadcast/' . $arrBroadcast['date']));
+		$path[] = array('title' => $arrBroadcast['chapter'] . '. ' . $arrBroadcast['title'], 'url' => $objPageBroadcast->getFrontendUrl('/broadcast/' . self::broadcastRoute($arrBroadcast['date'])));
 		return $path;
 	}
 
