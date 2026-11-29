@@ -292,3 +292,5 @@ $GLOBALS['TL_DCA']['tl_broadcast']['fields']['routeAlias'] = [
         return $value;
     }],
 ];
+
+$GLOBALS['TL_DCA']['tl_broadcast']['config']['onsubmit_callback'][] = [\Hschottm\AurigaBundle\SpecialBroadcastAliases::class, 'onSubmit'];

@@ -31,4 +31,4 @@ $GLOBALS['TL_LANG']['tl_broadcast']['tstamp']     = array('Revision date', 'Revi
 $GLOBALS['TL_LANG']['tl_broadcast']['import']     = array('Import', 'Import');
 
 
-$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'] = ['URL alias', 'Optional, e.g. 6902s1. Leave empty for adventure and episode numbering. Applies to all hours on the same broadcast date.'];
+$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'] = ['URL alias', 'Optional, e.g. 6902s1. Leave empty for automatic adventure/episode numbering and special-broadcast suffixes. Applies to all hours on the same broadcast date.'];

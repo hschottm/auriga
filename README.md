@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.29 --with-all-dependencies
+composer require hschottm/auriga:1.4.30 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -662,9 +662,16 @@ zwei Stellen: `/sendung/broadcast/6902` (Abenteuer 69, Folge 2), `0103`
 Bisherige Zeitstempel-URLs bleiben erreichbar. Listen, Breadcrumbs, Navigation und
 Markdown-Verweise verwenden die neuen Adressen, sofern sie eindeutig sind.
 
-Für Sondersendungen im Sendungseditor **URL-Alias** eintragen, z. B. `6902s1`
-oder `6902s2`. Die Zusätze werden ausdrücklich vergeben, nicht bei jedem Aufruf
-neu durchnummeriert. Ein Alias an einer Stunde gilt für das gesamte Sendungsdatum;
+Für Sondersendungen erzeugt das vorhandene Sondersendungs-Flag automatisch
+Aliase wie `6902s1` oder `6902s2`. Beim Update führt `contao:migrate` die
+Erstvergabe nach Sendungsdatum aus; später erfolgt die Vergabe beim Speichern
+einer Sendung im Backend. Die nächste Nummer liegt über allen noch gespeicherten
+Sonderaliasen derselben Folge. Neue, auch rückdatierte Sendungen ändern bestehende
+Aliase nicht. Beide Stunden eines Datums teilen einen Alias, auch wenn nur eine
+Stunde das Flag trägt. Bei widersprüchlichen Angaben wird keine Zuordnung geraten.
+Das Feld **URL-Alias** bleibt für manuelle Korrekturen verfügbar. Automatisch
+gespeicherte Aliase bleiben auch beim Entfernen des Flags erhalten.
+Die Zusätze werden gespeichert, nicht bei jedem Seitenaufruf neu durchnummeriert. Ein Alias an einer Stunde gilt für das gesamte Sendungsdatum;
 weitere Stunden müssen leer bleiben oder denselben Alias enthalten. Bei mehrfach
 vergebenen Aliasen, widersprüchlichen Angaben oder nicht eindeutigen regulären
 Folgen bleibt der Zeitstempel-Link erhalten. Die neue Spalte

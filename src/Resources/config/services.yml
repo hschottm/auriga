@@ -8,3 +8,7 @@ services:
     Hschottm\AurigaBundle\ContaoRecordingRegistrar:
         arguments:
             $framework: '@contao.framework'
+    Hschottm\AurigaBundle\Migration\SpecialBroadcastAliasesMigration:
+        arguments:
+            $db: '@database_connection'
+        tags: ['contao.migration']

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.30 — 2026-11-29
+
+- Persist automatic aliases for flagged special broadcasts during migration and backend saves. Share aliases across hours of the same date, retain manual/existing aliases, and allocate later additions above existing suffixes.
+
 ## 1.4.29 — 2026-11-29
 
 - Add adventure/episode broadcast routes and explicit stable special aliases, update generated links, and retain legacy date routes. Requires `tl_broadcast.routeAlias`.

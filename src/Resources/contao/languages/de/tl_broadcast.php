@@ -31,4 +31,4 @@ $GLOBALS['TL_LANG']['tl_broadcast']['tstamp']     = array('Zuletzt geändert', '
 $GLOBALS['TL_LANG']['tl_broadcast']['import']     = array('Import', 'Import');
 
 
-$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'] = ['URL-Alias', 'Optional, z. B. 6902s1. Leer: Abenteuer- und Folgennummer automatisch. Gilt für alle Stunden desselben Sendungsdatums.'];
+$GLOBALS['TL_LANG']['tl_broadcast']['routeAlias'] = ['URL-Alias', 'Optional, z. B. 6902s1. Leer: automatische Vergabe aus Abenteuer/Folge und Sondersendungs-Flag. Gilt für alle Stunden desselben Sendungsdatums.'];
