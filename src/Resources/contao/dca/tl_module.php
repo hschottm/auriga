@@ -104,7 +104,7 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['jumpTo_lexicon'] = [
 $GLOBALS['TL_DCA']['tl_module']['fields']['aurigaLexiconLayout'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayout'],
     'exclude' => true, 'inputType' => 'select',
-    'options' => ['list', 'letters', 'ranges'],
+    'options' => ['list', 'letters', 'ranges', 'cloud'],
     'reference' => &$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayouts'],
     'eval' => ['tl_class' => 'w50'],
     'sql' => "varchar(16) NOT NULL default 'list'",

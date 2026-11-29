@@ -14,3 +14,9 @@ $GLOBALS['TL_LANG']['tl_auriga_lexicon']['markdownFile'] = ['Markdown file', 'Se
 $GLOBALS['TL_LANG']['tl_auriga_lexicon']['fileUnavailable'] = 'The description is currently unavailable.';
 
 $GLOBALS['TL_LANG']['tl_auriga_lexicon']['sectionEmpty'] = 'No entries.';
+
+$GLOBALS['TL_LANG']['tl_auriga_lexicon']['cloudShow'] = 'Show 3D cloud';
+$GLOBALS['TL_LANG']['tl_auriga_lexicon']['cloudList'] = 'Show list';
+$GLOBALS['TL_LANG']['tl_auriga_lexicon']['cloudPause'] = 'Pause rotation';
+$GLOBALS['TL_LANG']['tl_auriga_lexicon']['cloudResume'] = 'Start rotation';
+$GLOBALS['TL_LANG']['tl_auriga_lexicon']['cloudLabel'] = 'Lexicon as a 3D tag cloud';

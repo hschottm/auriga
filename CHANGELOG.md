@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.32 — 2026-11-29
+
+- Add a locally bundled 3D lexicon tag cloud with linked terms, pause/list controls, keyboard focus pause, responsive resizing and reduced-motion/list fallbacks.
+
 ## 1.4.31 — 2026-11-29
 
 - Resolve relative episode Markdown links under archive directories that do not contain a literal `ptw` path component, while validating adventure folder and filename numbers.

@@ -22,6 +22,11 @@ class ModuleLexicon extends ModulePTW
             $template->href = System::getContainer()->get('router')->generate('contao_backend', ['do'=>'themes', 'table'=>'tl_module', 'act'=>'edit', 'id'=>$this->id]);
             return $template->parse();
         }
+        if ($this->aurigaLexiconLayout === 'cloud' && !Input::get('lexicon')) {
+            $GLOBALS['TL_CSS']['auriga_lexicon_cloud'] = 'bundles/hschottmauriga/css/lexicon-cloud.css|static';
+            $GLOBALS['TL_JAVASCRIPT']['auriga_tagcloud'] = 'bundles/hschottmauriga/vendor/tagcloud/TagCloud.min.js|static';
+            $GLOBALS['TL_JAVASCRIPT']['auriga_lexicon_cloud'] = 'bundles/hschottmauriga/js/lexicon-cloud.js|static';
+        }
         return parent::generate();
     }
 
@@ -62,7 +67,7 @@ class ModuleLexicon extends ModulePTW
         foreach ($entries as &$entry) $entry['url'] = $objPage->getFrontendUrl('/lexicon/'.rawurlencode($entry['alias']));
         unset($entry);
         $this->Template->entries = $entries;
-        $layout = in_array($this->aurigaLexiconLayout, ['letters', 'ranges'], true) ? $this->aurigaLexiconLayout : 'list';
+        $layout = in_array($this->aurigaLexiconLayout, ['letters', 'ranges', 'cloud'], true) ? $this->aurigaLexiconLayout : 'list';
         $this->Template->lexiconLayout = $layout;
         $this->Template->sections = LexiconSections::build($entries, $layout);
     }

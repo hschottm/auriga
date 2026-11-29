@@ -68,3 +68,5 @@ $GLOBALS['TL_LANG']['tl_module']['jumpTo_lexicon'] = ['Lexikonseite', 'Seite mit
 
 $GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayout'] = ['Lexikon-Darstellung', 'Darstellung der alphabetischen Übersicht.'];
 $GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayouts'] = ['list' => 'Liste', 'letters' => 'Abschnitte A bis Z', 'ranges' => 'Buchstabenbereiche A–D, E–H, …'];
+
+$GLOBALS['TL_LANG']['tl_module']['aurigaLexiconLayouts']['cloud'] = '3D-Tagcloud';

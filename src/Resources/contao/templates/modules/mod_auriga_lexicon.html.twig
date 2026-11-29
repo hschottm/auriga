@@ -12,7 +12,22 @@
     {% else %}
         {% block lexicon_list %}
         {% if entries|default is not empty %}
-            {% if lexiconLayout|default('list') != 'list' %}
+            {% if lexiconLayout|default('list') == 'cloud' %}
+                {% block lexicon_cloud %}
+                <div class="auriga-lexicon-cloud" data-auriga-lexicon-cloud
+                     data-show="{{ labels.cloudShow }}" data-list="{{ labels.cloudList }}"
+                     data-pause="{{ labels.cloudPause }}" data-resume="{{ labels.cloudResume }}">
+                    <div class="auriga-lexicon-cloud-controls" hidden>
+                        <button type="button" data-cloud-toggle>{{ labels.cloudList }}</button>
+                        <button type="button" data-cloud-pause>{{ labels.cloudPause }}</button>
+                    </div>
+                    <div class="auriga-lexicon-cloud-stage" role="group" aria-label="{{ labels.cloudLabel }}" hidden></div>
+                    <ul class="auriga-lexicon-list" data-cloud-list>
+                        {% for item in entries %}<li><a href="{{ item.url }}">{{ item.term }}</a></li>{% endfor %}
+                    </ul>
+                </div>
+                {% endblock %}
+            {% elseif lexiconLayout|default('list') != 'list' %}
                 {% block lexicon_sections %}
                 <div class="auriga-lexicon-sections auriga-lexicon-sections--{{ lexiconLayout }}">
                     {% for section in sections %}

@@ -1,0 +1,20 @@
+.auriga-lexicon-cloud [hidden] { display: none !important; }
+.auriga-lexicon-cloud-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.auriga-lexicon-cloud-controls button {
+    padding: .45rem .8rem; border: 1px solid currentColor; border-radius: .4rem;
+    color: var(--bs-primary, #0066cc); background: transparent; font: inherit; cursor: pointer;
+}
+.auriga-lexicon-cloud-stage {
+    display: flex; justify-content: center; align-items: center;
+    min-height: 300px; padding-block: 2rem; overflow: hidden;
+    background: radial-gradient(ellipse at center, rgba(var(--bs-primary-rgb, 0, 102, 204), .07), transparent 70%);
+}
+.auriga-lexicon-cloud .auriga-tagcloud-item { max-width: 12rem; text-align: center; line-height: 1.25; }
+.auriga-lexicon-cloud .auriga-tagcloud-item a { color: var(--bs-link-color, #0066cc); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.auriga-lexicon-cloud .auriga-tagcloud-item:focus-within { opacity: 1 !important; z-index: 1000 !important; }
+.auriga-lexicon-cloud a:hover { text-decoration: underline; }
+.auriga-lexicon-cloud :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 479px) {
+    .auriga-lexicon-cloud .auriga-tagcloud-item { max-width: 8rem; font-size: .8rem; }
+}

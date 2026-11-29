@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.31 --with-all-dependencies
+composer require hschottm/auriga:1.4.32 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -676,3 +676,25 @@ weitere Stunden müssen leer bleiben oder denselben Alias enthalten. Bei mehrfac
 vergebenen Aliasen, widersprüchlichen Angaben oder nicht eindeutigen regulären
 Folgen bleibt der Zeitstempel-Link erhalten. Die neue Spalte
 `tl_broadcast.routeAlias` erfordert `contao:migrate` beim Update.
+
+### 3D-Tagcloud für das Lexikon
+
+Im Lexikonmodul steht unter **Lexikon-Darstellung** zusätzlich **3D-Tagcloud**
+zur Auswahl. Das Twig-Template bietet dafür den Block `lexicon_cloud`.
+Alle veröffentlichten Einträge werden als verlinkte Begriffe dargestellt; die
+vorhandenen Bootstrap-Anpassungen an `lexicon_sections` bleiben unabhängig davon.
+Die Detailansicht bleibt unverändert.
+
+TagCloud.js 2.5.0 wird mit MIT-Lizenz lokal ausgeliefert, ohne CDN-Anfragen.
+Die Steuerung bietet Pause und Wechsel zur vollständigen alphabetischen Liste.
+Bei Tastaturfokus hält die Drehung an. Ohne JavaScript, bei fehlender Bibliothek
+oder weniger als zwei Einträgen bleibt die normale Liste sichtbar. Auf schmalen
+Ansichten unter 480 Pixeln sowie bei `prefers-reduced-motion` startet die Liste;
+die Wolke lässt sich ausdrücklich einschalten (bei reduzierter Bewegung pausiert).
+Lange Begriffe und große Bestände können sich in der räumlichen Projektion
+überlagern; die Liste bleibt jederzeit verfügbar.
+
+Nach dem Update Bundle-Assets installieren (`assets:install public --env=prod`)
+und den Contao-Cache leeren. Keine neue Datenbankspalte erforderlich, wenn das
+Darstellungsfeld bereits vorhanden ist. Styles: `lexicon-cloud.css`, Verhalten:
+`lexicon-cloud.js`, lokal gebündelte Bibliothek: `vendor/tagcloud/TagCloud.min.js`.

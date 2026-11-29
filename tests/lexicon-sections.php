@@ -17,12 +17,12 @@ $twig->addFunction(new Twig\TwigFunction('attrs', fn()=>new class {
  public function addStyle($value){return $this;}
  public function __toString(){return '';}
 }));
-$base=['entries'=>$entries,'labels'=>['empty'=>'Empty','sectionEmpty'=>'No entries','back'=>'Back'],'overviewUrl'=>'/lexikon'];
-foreach (['list','letters','ranges'] as $layout) {
+$base=['entries'=>$entries,'labels'=>['empty'=>'Empty','sectionEmpty'=>'No entries','back'=>'Back','cloudShow'=>'Show cloud','cloudList'=>'Show list','cloudPause'=>'Pause','cloudResume'=>'Resume','cloudLabel'=>'Lexicon cloud'],'overviewUrl'=>'/lexikon'];
+foreach (['list','letters','ranges','cloud'] as $layout) {
  $html=$twig->render('mod_auriga_lexicon.html.twig',$base+['lexiconLayout'=>$layout,'sections'=>LexiconSections::build($entries,$layout)]);
  check(substr_count($html,'<li>')===count($entries),'Entries lost or duplicated: '.$layout);
  check(!str_contains($html,'<script>') && str_contains($html,'&lt;script&gt;'),'Escaping');
- check(substr_count($html,'<section ')===(['list'=>0,'letters'=>27,'ranges'=>7][$layout]),'Section markup');
+ check(substr_count($html,'<section ')===(['list'=>0,'letters'=>27,'ranges'=>7,'cloud'=>0][$layout]),'Section markup');
 }
 $html=$twig->render('mod_auriga_lexicon.html.twig',array_replace($base,['entries'=>[]]));
 check(str_contains($html,'Empty') && !str_contains($html,'<section '),'Empty overview');
