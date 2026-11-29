@@ -26,6 +26,9 @@ $db->insert('tl_broadcast',['id'=>900,'pid'=>9,'chapter'=>1,'hour'=>2,'date'=>10
 $resolver=$make();
 check($resolver->resolve('../ptw/069/ptw_6901_2','files/Lexikon/Test.md')==='/sendung/broadcast/6901','Extensionless logical adventure reference');
 check($resolver->resolve('../ptw/069/ptw_6901_2.md#text','files/Lexikon/Test.md')==='/sendung/broadcast/6901#text','Logical MD reference');
+check($resolver->resolve('../069/ptw_6901_2.md','files/auriga/archiv/Lexikon/Charlie Johnson.md')==='/sendung/broadcast/6901','Charlie Johnson relative archive reference');
+check($resolver->resolve('../069/ptw_6901_2.md','files/auriga/archiv/ptw/Lexikon/Charlie Johnson.md')==='/sendung/broadcast/6901','Relative reference within ptw');
+check($resolver->resolve('../068/ptw_6901_2.md','files/auriga/archiv/Lexikon/Charlie Johnson.md')===null,'Mismatched archive directory');
 check($resolver->resolve('../ptw/068/ptw_6901_2','files/Lexikon/Test.md')===null,'Mismatched adventure');
 check($resolver->resolve('../ptw/069/ptw_6902_2','files/Lexikon/Test.md')===null,'Unknown episode');
 

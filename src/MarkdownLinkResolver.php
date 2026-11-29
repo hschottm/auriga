@@ -67,7 +67,7 @@ final class MarkdownLinkResolver
         $dates = $this->recordings[$mp3] ?? [];
         if (is_string($uuid)) $dates += $this->recordings[$uuid] ?? [];
         // References can use the archive's logical PTW path without an exact file assignment.
-        if ($dates === [] && preg_match('~(?:^|/)ptw/([0-9]+)/ptw_([0-9]+)([0-9]{2})_([12])\.md$~', $path, $match)
+        if ($dates === [] && preg_match('~(?:^|/)([0-9]+)/ptw_([0-9]+)([0-9]{2})_([12])\.md$~', $path, $match)
             && (int) $match[1] === (int) $match[2]) {
             $matches = $this->db->fetchFirstColumn(
                 'SELECT DISTINCT b.`date` FROM tl_broadcast b JOIN tl_adventure a ON a.id=b.pid WHERE a.numbering=? AND b.chapter=? AND b.hour=?',

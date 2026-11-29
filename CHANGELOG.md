@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.31 — 2026-11-29
+
+- Resolve relative episode Markdown links under archive directories that do not contain a literal `ptw` path component, while validating adventure folder and filename numbers.
+
 ## 1.4.30 — 2026-11-29
 
 - Persist automatic aliases for flagged special broadcasts during migration and backend saves. Share aliases across hours of the same date, retain manual/existing aliases, and allocate later additions above existing suffixes.
