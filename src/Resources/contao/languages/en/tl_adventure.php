@@ -23,3 +23,5 @@ $GLOBALS['TL_LANG']['tl_adventure']['illustration'] = ['Illustration', 'Optional
 $GLOBALS['TL_LANG']['tl_adventure']['illustrationAlt'] = ['Alternative text', 'Brief description of the artwork. Leave empty for decorative images.'];
 $GLOBALS['TL_LANG']['tl_adventure']['illustrationFocus'] = ['Image focus', 'Area to preserve when cropping.'];
 $GLOBALS['TL_LANG']['tl_adventure']['illustrationFocusOptions'] = ['center' => 'Centre', 'left' => 'Left', 'right' => 'Right'];
+
+$GLOBALS['TL_LANG']['tl_adventure']['broadcasts'] = ['Show broadcasts', 'Show broadcasts of adventure ID %s'];

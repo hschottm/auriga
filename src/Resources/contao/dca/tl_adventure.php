@@ -45,9 +45,14 @@ $GLOBALS['TL_DCA']['tl_adventure'] = array
 			'edit' => array
 			(
 				'label'               => &$GLOBALS['TL_LANG']['tl_adventure']['edit'],
-				'href'                => 'table=tl_broadcast',
+				'href'                => 'act=edit',
 				'icon'                => 'edit.svg'
 			),
+            'broadcasts' => [
+                'label' => &$GLOBALS['TL_LANG']['tl_adventure']['broadcasts'],
+                'href' => 'table=tl_broadcast',
+                'icon' => 'children.svg',
+            ],
 			'copy' => array
 			(
 				'label'               => &$GLOBALS['TL_LANG']['tl_adventure']['copy'],

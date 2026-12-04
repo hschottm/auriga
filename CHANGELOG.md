@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.35 — 2026-12-04
+
+- Fix the adventure edit action to open the adventure record instead of its broadcast list, including the parent-header edit action.
+- Add a separate Show broadcasts operation with German and English labels.
+- Correct the German Titel label and field help text. No schema or frontend asset changes.
+
 ## 1.4.34 — 2026-12-04
 
 - Prefer optional `ptw_NNN_compact.webp` artwork on broadcast pages, falling back to the panorama; explicit image assignments retain priority.

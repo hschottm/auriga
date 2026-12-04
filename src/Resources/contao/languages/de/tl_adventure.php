@@ -1,6 +1,6 @@
 <?php
  
-$GLOBALS['TL_LANG']['tl_adventure']['title'] = array('titel', 'Geben Sie den Titel des Abenteuer ein.'); 
+$GLOBALS['TL_LANG']['tl_adventure']['title'] = array('Titel', 'Geben Sie den Titel des Abenteuers ein.');
 $GLOBALS['TL_LANG']['tl_adventure']['description'] = array('Beschreibung', 'Geben Sie eine kurze Beschreibung des Abenteuers ein.'); 
 $GLOBALS['TL_LANG']['tl_adventure']['numbering'] = array('Nummerierung', 'Geben Sie die Nummer des Abenteuers ein.'); 
 $GLOBALS['TL_LANG']['tl_adventure']['firstbroadcast'] = array('Erste Sendung', 'Geben Sie das Datum der ersten Sendung des Abenteuers ein.'); 
@@ -23,3 +23,5 @@ $GLOBALS['TL_LANG']['tl_adventure']['illustration'] = ['Illustration', 'Optional
 $GLOBALS['TL_LANG']['tl_adventure']['illustrationAlt'] = ['Alternativtext', 'Kurze Beschreibung des Motivs. Bei rein dekorativen Bildern leer lassen.'];
 $GLOBALS['TL_LANG']['tl_adventure']['illustrationFocus'] = ['Bildfokus', 'Welcher Bereich soll beim Zuschneiden sichtbar bleiben?'];
 $GLOBALS['TL_LANG']['tl_adventure']['illustrationFocusOptions'] = ['center' => 'Mitte', 'left' => 'Links', 'right' => 'Rechts'];
+
+$GLOBALS['TL_LANG']['tl_adventure']['broadcasts'] = ['Sendungen anzeigen', 'Sendungen des Abenteuers ID %s anzeigen'];
