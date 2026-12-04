@@ -17,3 +17,9 @@ $GLOBALS['TL_LANG']['tl_adventure']['delete']     = array('Abenteuer löschen', 
 
 $GLOBALS['TL_LANG']['tl_adventure']['title_legend']     = 'Titeleinstellungen';
 
+
+$GLOBALS['TL_LANG']['tl_adventure']['illustration_legend'] = 'Illustration';
+$GLOBALS['TL_LANG']['tl_adventure']['illustration'] = ['Illustration', 'Optionales Bild aus einem öffentlich zugänglichen Ordner; ohne Bild bleibt die bisherige Ansicht erhalten.'];
+$GLOBALS['TL_LANG']['tl_adventure']['illustrationAlt'] = ['Alternativtext', 'Kurze Beschreibung des Motivs. Bei rein dekorativen Bildern leer lassen.'];
+$GLOBALS['TL_LANG']['tl_adventure']['illustrationFocus'] = ['Bildfokus', 'Welcher Bereich soll beim Zuschneiden sichtbar bleiben?'];
+$GLOBALS['TL_LANG']['tl_adventure']['illustrationFocusOptions'] = ['center' => 'Mitte', 'left' => 'Links', 'right' => 'Rechts'];

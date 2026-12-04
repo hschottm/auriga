@@ -1,0 +1,25 @@
+/* Append after the site's broadcast-list styles (for example in auriga.css).
+ * Matches the deployed .auriga-broadcasts-table markup and its 992px
+ * card breakpoint. No template or player changes are required.
+ */
+@media (min-width: 992px) {
+    .auriga-broadcasts-responsive {
+        overflow-x: auto;
+    }
+
+    .auriga-broadcasts-responsive .auriga-broadcasts-table {
+        table-layout: auto;
+    }
+
+    .auriga-broadcasts-table > tbody > tr > td:nth-child(2) {
+        min-width: 14rem;
+    }
+
+    .auriga-broadcasts-table > tbody > tr > td:nth-child(2),
+    .auriga-broadcasts-table > tbody > tr > td:nth-child(2) a {
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: normal;
+        hyphens: auto;
+    }
+}

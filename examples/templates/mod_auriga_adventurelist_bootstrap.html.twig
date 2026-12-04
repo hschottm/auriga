@@ -2,19 +2,62 @@
 
 {% block content %}
     {% set collapseId = 'auriga-adventures-' ~ random() %}
+    {% set selectionOpen = true %}
+    {% for adventure in adventures %}
+        {% if adventure.isActive|default(false) %}
+            {% set selectionOpen = false %}
+        {% endif %}
+    {% endfor %}
     {{ parent() }}
+    {% if headline %}
+        <script nonce="{{ csp_nonce('script-src') }}">
+            (() => {
+                const panel = document.getElementById('{{ collapseId }}');
+                const toggle = panel.closest('.ptw_adventurelist').querySelector('[data-bs-toggle="collapse"]');
+                const key = 'auriga.adventure-selection.' + {{ (id|default('default'))|json_encode|raw }};
+                const save = (open) => {
+                    try { sessionStorage.setItem(key, open ? 'open' : 'closed'); } catch (error) {}
+                };
+                let open = panel.classList.contains('show');
+                try {
+                    const saved = sessionStorage.getItem(key);
+                    if (saved === 'open' || saved === 'closed') open = saved === 'open';
+                } catch (error) {}
+                panel.classList.toggle('show', open);
+                toggle.classList.toggle('collapsed', !open);
+                toggle.setAttribute('aria-expanded', String(open));
+                save(open);
+                panel.addEventListener('click', (event) => {
+                    const link = event.target.closest('a[href]');
+                    if (!link || !panel.contains(link) || event.defaultPrevented
+                        || event.button !== 0 || event.ctrlKey || event.metaKey
+                        || event.shiftKey || event.altKey
+                        || (link.target && link.target !== '_self')) return;
+                    // The destination page must start closed after choosing an adventure.
+                    save(false);
+                });
+                panel.addEventListener('show.bs.collapse', (event) => {
+                    if (event.target === panel) save(true);
+                });
+                panel.addEventListener('hide.bs.collapse', (event) => {
+                    if (event.target === panel) save(false);
+                });
+            })();
+        </script>
+    {% endif %}
 {% endblock %}
 
 {% block headline %}
     {% if headline %}
         <a href="#{{ collapseId }}" role="button"
            data-bs-toggle="collapse" data-bs-target="#{{ collapseId }}"
-           aria-expanded="true" aria-controls="{{ collapseId }}">{{ headline }}</a>
+           class="{{ selectionOpen ? '' : 'collapsed' }}"
+           aria-expanded="{{ selectionOpen ? 'true' : 'false' }}" aria-controls="{{ collapseId }}">{{ headline }}</a>
     {% endif %}
 {% endblock %}
 
 {% block table_wrapper %}
-    <div class="table-responsive collapse show" id="{{ collapseId }}">{{ parent() }}</div>
+    <div class="table-responsive collapse{{ selectionOpen or not headline ? ' show' : '' }}" id="{{ collapseId }}">{{ parent() }}</div>
 {% endblock %}
 
 {% block table_attributes %} class="table table-borderless"{% endblock %}

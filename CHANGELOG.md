@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.33 — 2026-12-04
+
+- Add optional adventure illustrations: automatic `ptw/NNN/ptw_NNN.webp` lookup below the module archive root, manual override, alternative text and crop focus. Requires the new optional `tl_adventure` fields.
+- Render a panorama on adventure overviews and a compact image/text header on broadcasts, with mobile stacking and the original layout when artwork is absent. Generate cached responsive image derivatives without publishing the recording archive.
+- Preserve the adventure selector state across navigation while collapsing it after an adventure is selected. Include article layout and table-width CSS examples.
+- Validate PHP syntax, archive-path conventions and Twig rendering with and without artwork.
+
 ## 1.4.32 — 2026-11-29
 
 - Add a locally bundled 3D lexicon tag cloud with linked terms, pause/list controls, keyboard focus pause, responsive resizing and reduced-motion/list fallbacks.

@@ -17,3 +17,9 @@ $GLOBALS['TL_LANG']['tl_adventure']['delete']     = array('Delete adventure', 'D
 
 $GLOBALS['TL_LANG']['tl_adventure']['title_legend']     = 'Title settings';
 
+
+$GLOBALS['TL_LANG']['tl_adventure']['illustration_legend'] = 'Illustration';
+$GLOBALS['TL_LANG']['tl_adventure']['illustration'] = ['Illustration', 'Optional image from a public folder; without an image the existing layout is preserved.'];
+$GLOBALS['TL_LANG']['tl_adventure']['illustrationAlt'] = ['Alternative text', 'Brief description of the artwork. Leave empty for decorative images.'];
+$GLOBALS['TL_LANG']['tl_adventure']['illustrationFocus'] = ['Image focus', 'Area to preserve when cropping.'];
+$GLOBALS['TL_LANG']['tl_adventure']['illustrationFocusOptions'] = ['center' => 'Centre', 'left' => 'Left', 'right' => 'Right'];

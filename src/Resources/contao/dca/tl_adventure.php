@@ -72,12 +72,31 @@ $GLOBALS['TL_DCA']['tl_adventure'] = array
 	// Palettes
 	'palettes' => array
 	(
-		'default'                     => '{title_legend},numbering,title,firstbroadcast,lastbroadcast,alias,description',
+		'default'                     => '{title_legend},numbering,title,firstbroadcast,lastbroadcast,alias,description;{illustration_legend},illustration,illustrationAlt,illustrationFocus',
 	),
 
 	// Fields
 	'fields' => array
 	(
+        'illustration' => [
+            'label' => &$GLOBALS['TL_LANG']['tl_adventure']['illustration'],
+            'inputType' => 'fileTree',
+            'eval' => ['filesOnly' => true, 'fieldType' => 'radio', 'extensions' => 'jpg,jpeg,png,webp', 'tl_class' => 'clr'],
+            'sql' => 'binary(16) NULL',
+        ],
+        'illustrationAlt' => [
+            'label' => &$GLOBALS['TL_LANG']['tl_adventure']['illustrationAlt'],
+            'inputType' => 'text',
+            'eval' => ['maxlength' => 255, 'tl_class' => 'long'],
+        ],
+        'illustrationFocus' => [
+            'label' => &$GLOBALS['TL_LANG']['tl_adventure']['illustrationFocus'],
+            'inputType' => 'select',
+            'options' => ['center', 'left', 'right'],
+            'reference' => &$GLOBALS['TL_LANG']['tl_adventure']['illustrationFocusOptions'],
+            'default' => 'center',
+            'eval' => ['tl_class' => 'w50'],
+        ],
 		'title' => array
 		(
 			'label'                   => &$GLOBALS['TL_LANG']['tl_adventure']['title'],

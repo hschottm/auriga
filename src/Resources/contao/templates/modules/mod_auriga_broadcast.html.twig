@@ -4,9 +4,13 @@
 {% if headline %}
 <{{ hl }}>{{ headline }}</{{ hl }}>
 {% endif %}
+{% block adventure_header %}
+{% if adventureIllustration|default(null) %}
+    {% include '@Contao/auriga_adventure_header.html.twig' with {adventure: adventure, image: adventureIllustration, variant: 'compact', url: urlUp} only %}
+{% endif %}
 <div class="row">
 	<div class="col-12 order-1 col-md-6 order-md-0">
-		<h2><a href="{{ urlUp }}">{{ adventure.numbering }}. {{ adventure.title }}</a></h2>
+		{% if not adventureIllustration|default(null) %}<h2><a href="{{ urlUp }}">{{ adventure.numbering }}. {{ adventure.title }}</a></h2>{% endif %}
 	</div>
 	<div{% block navigation_column_attributes %} class="col-12 order-0 col-md-6 order-md-1"{% endblock %}>
 		{% block navigation_wrapper %}
@@ -92,7 +96,8 @@
         {% endblock %}
 	</div>
 </div>
-<p class="shortstory">{{ adventure.description|raw }}</p>
+{% if not adventureIllustration|default(null) %}<p class="shortstory">{{ adventure.description|raw }}</p>{% endif %}
+{% endblock %}
 <h3>{{ broadcasts[0].chapter }}. Kapitel, gesendet am {{ broadcasts[0].date }}</h3>
 {% for broadcast in broadcasts %}
 <h4>{{ broadcast.hour }}. Stunde{% if broadcast.title|default is not empty %}: {% endif %}{{ broadcast.title }}{% if broadcast.isStory %} ({{ adventure.numbering }}. Abenteuer, {{ broadcast.chapter }}.Kapitel){% endif %}</h4>

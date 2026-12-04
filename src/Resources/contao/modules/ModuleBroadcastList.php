@@ -160,6 +160,7 @@ class ModuleBroadcastList extends ModulePTW
 		ksort($allproviders);
 		$this->Template->providers = $allproviders;
 		$this->Template->adventure = $objAdventure->row();
+        $this->Template->adventureIllustration = AdventureIllustration::resolve($objAdventure->row(), $this->aurigaArchiveRoot ?: null);
 		$this->Template->broadcasts = $arrBroadcasts;
 		$this->Template->lngBroadcast = $GLOBALS['TL_LANG']['tl_module']['broadcast'];
 		$this->Template->lngDate = $GLOBALS['TL_LANG']['tl_module']['broadcast_date'];

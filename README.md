@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.32 --with-all-dependencies
+composer require hschottm/auriga:1.4.33 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -79,8 +79,12 @@ and `title_attributes`. Default output is unchanged.
 Bootstrap examples for both lists are provided in `examples/templates/`.
 Copy the desired example into the project's `templates/` directory and select
 its name in the corresponding Auriga module. The adventure list example adds
-an initially expanded Bootstrap collapse panel with a generated ID, avoiding
-one fixed target shared by different lists. Without a headline, the list remains
+a Bootstrap collapse panel with a generated ID, avoiding
+one fixed target shared by different lists. It starts collapsed when an adventure
+is selected and expanded on the overview. The state is then preserved per module
+in sessionStorage when navigating between pages in the same browser tab.
+Selecting an adventure resets the saved state to collapsed for the destination page.
+Without a headline, the list remains
 visible. Both examples inherit the data rows and preserve escaping and provider
 URL validation. Clear the production cache after updating templates.
 
@@ -698,3 +702,11 @@ Nach dem Update Bundle-Assets installieren (`assets:install public --env=prod`)
 und den Contao-Cache leeren. Keine neue Datenbankspalte erforderlich, wenn das
 Darstellungsfeld bereits vorhanden ist. Styles: `lexicon-cloud.css`, Verhalten:
 `lexicon-cloud.js`, lokal gebündelte Bibliothek: `vendor/tagcloud/TagCloud.min.js`.
+
+## Optional adventure illustrations
+
+Adventure overviews support a panorama header and broadcasts a compact illustrated
+header. Both retain their previous layout when no artwork exists. Images can be
+resolved automatically as `ptw/NNN/ptw_NNN.webp` below the module's archive root,
+with an optional per-adventure file override. See
+[setup, responsive behavior and image conventions](examples/adventure-illustrations.md).

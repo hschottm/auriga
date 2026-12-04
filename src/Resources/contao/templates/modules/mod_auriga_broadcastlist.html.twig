@@ -5,8 +5,14 @@
 
 <{{ hl }}>{{ headline }}</{{ hl }}>
 {% endif %}
+{% block adventure_header %}
+{% if adventureIllustration|default(null) %}
+    {% include '@Contao/auriga_adventure_header.html.twig' with {adventure: adventure, image: adventureIllustration, variant: 'panorama'} only %}
+{% else %}
 <h2>{{ adventure.numbering }}. {{ adventure.title }}</h2>
 <p class="shortstory">{{ adventure.description|raw }}</p>
+{% endif %}
+{% endblock %}
 {% block table_wrapper %}
 <table{% block table_attributes %}{% endblock %}>
 	<thead{% block table_head_attributes %}{% endblock %}>

@@ -1,0 +1,7 @@
+<header class="auriga-illustrated-header auriga-illustrated-header--{{ variant }} auriga-illustrated-header--focus-{{ image.focus }}">
+    <img class="auriga-illustrated-header__image" src="{{ image.src }}" {% if image.srcset %}srcset="{{ image.srcset }}" sizes="{{ variant == 'compact' ? '(max-width: 767px) 100vw, 40vw' : '100vw' }}"{% endif %} alt="{{ image.alt }}" width="{{ image.width }}" height="{{ image.height }}" decoding="async">
+    <div class="auriga-illustrated-header__text">
+        <h2>{% if url|default('') %}<a href="{{ url }}">{% endif %}{{ adventure.numbering }}. {{ adventure.title }}{% if url|default('') %}</a>{% endif %}</h2>
+        <div class="shortstory">{{ adventure.description|raw }}</div>
+    </div>
+</header>
