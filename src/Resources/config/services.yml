@@ -1,4 +1,8 @@
 services:
+    Hschottm\AurigaBundle\SpecialBroadcastAliases:
+        public: true
+        arguments:
+            $db: '@database_connection'
     Hschottm\AurigaBundle\Command\MigrateRecordingsCommand:
         arguments:
             $connection: '@database_connection'

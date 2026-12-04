@@ -65,8 +65,8 @@ final class SpecialBroadcastAliases
         });
     }
 
-    public static function onSubmit($dc): void
+    public function onSubmit($dc): void
     {
-        (new self(\Contao\System::getContainer()->get('database_connection')))->apply();
+        $this->apply();
     }
 }

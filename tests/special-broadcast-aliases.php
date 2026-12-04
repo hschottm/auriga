@@ -28,4 +28,30 @@ check($db->fetchOne('SELECT routeAlias FROM tl_broadcast WHERE id=10')==='','Con
 $db->update('tl_broadcast',['special'=>''],['id'=>2]);
 (new SpecialBroadcastAliases($db))->apply();
 check($db->fetchOne('SELECT routeAlias FROM tl_broadcast WHERE id=2')==='6902s1','Flag change preserves published URL');
-echo "OK: migration, initial ordering, shared date, manual aliases, stable backdated additions, conflicts and idempotence.\n";
+// Reproduce the backend callback resolution with the actual service definition.
+$container = new Symfony\Component\DependencyInjection\ContainerBuilder();
+$loader = new Symfony\Component\DependencyInjection\Loader\YamlFileLoader(
+    $container,
+    new Symfony\Component\Config\FileLocator(__DIR__.'/../src/Resources/config')
+);
+$loader->load('services.yml');
+// This isolated test needs only the callback, not unrelated commands/migrations.
+foreach (array_keys($container->getDefinitions()) as $id) {
+    if ($id !== SpecialBroadcastAliases::class && $id !== 'service_container') $container->removeDefinition($id);
+}
+$container->register('database_connection', Doctrine\DBAL\Connection::class)->setSynthetic(true)->setPublic(true);
+$container->setParameter('kernel.debug', false);
+$container->compile();
+$container->set('database_connection', $db);
+Contao\System::setContainer($container);
+$callback = Contao\System::importStatic(SpecialBroadcastAliases::class);
+check($callback === $container->get(SpecialBroadcastAliases::class), 'Backend must resolve the public service');
+$add(11,600,'');
+$callback->onSubmit(null);
+check($db->fetchOne('SELECT routeAlias FROM tl_broadcast WHERE id=11') === '', 'Regular backend save');
+$add(12,700,'1');
+$callback->onSubmit(null);
+check($db->fetchOne('SELECT routeAlias FROM tl_broadcast WHERE id=12') === '6902s22', 'Special backend save');
+$callback->onSubmit(null);
+check($db->fetchOne('SELECT routeAlias FROM tl_broadcast WHERE id=12') === '6902s22', 'Repeated backend save keeps URL');
+echo "OK: migration, allocation, idempotence and real Contao backend callback resolution.\n";

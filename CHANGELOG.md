@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.36 — 2026-12-04
+
+- Fix broadcast saves by registering the special-alias callback as a public service with its database dependency; use the injected connection in the callback.
+- Cover Contao callback resolution and regular/special broadcast saves with an in-memory database regression test.
+
 ## 1.4.35 — 2026-12-04
 
 - Fix the adventure edit action to open the adventure record instead of its broadcast list, including the parent-header edit action.
