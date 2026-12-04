@@ -30,9 +30,9 @@ Die Illustrationen sind öffentlich sichtbare Seitengestaltung. Contao erzeugt d
 
 ## Darstellung
 
-- Abenteuerübersicht: Panorama, weißer Text links mit kräftigem dunklem Verlauf.
+- Abenteuerübersicht: Panorama, weißer Text mit einem weichen, lokal begrenzten Verlauf von links unten.
 - Sendung: kompakter Kopf, Text links und Illustration rechts; bestehende Kapitelnavigation darunter.
-- Unter 768 CSS-Pixeln: beide Varianten mit flachem Bildstreifen oben und dunklem Text auf hellem Grund darunter. Lange Titel dürfen umbrechen.
+- Unter 768 CSS-Pixeln: beide Varianten mit dunklem Titel und Beschreibung auf hellem Grund oben, darunter das Bild im Format 2:1. Lange Titel dürfen umbrechen.
 - Ohne Bild: bisherige Kopfansicht, unveränderte Player und Tabellen.
 
 ## Vorgabe für die Motiverstellung
@@ -43,4 +43,8 @@ Empfohlenes Ausgangsformat: 2400 × 1200 Pixel, WebP. Hauptmotiv eher rechts, ru
 
 ## Stand der Auslieferung
 
-Enthalten ab Release 1.4.33. Die Installation auf dem NAS erfolgt separat. Es wurden noch keine endgültigen Abenteuerillustrationen im Archiv angelegt. Die vorigen Mockups sind Layoutstudien und keine fertigen Quelldateien.
+Basisfunktion ab Release 1.4.33; separate Compact-Illustrationen und überarbeitete Darstellung ab 1.4.34. Die Installation auf dem NAS erfolgt separat. Es wurden noch keine endgültigen Abenteuerillustrationen im Archiv angelegt. Die vorigen Mockups sind Layoutstudien und keine fertigen Quelldateien.
+
+## Separate Aquarellvariante für Sendungsseiten
+
+Optional `ptw/NNN/ptw_NNN_compact.webp` mit transparenten gemalten Rändern ablegen. Das Sendungsmodul bevorzugt diese gegenüber der automatisch gefundenen Panoramadatei. Eine manuelle Bildzuweisung bleibt vorrangig. Ohne zweite Datei wird weiterhin das Panorama verwendet. CSS schneidet keine künstlichen Ränder mehr aus. Bereits eingebundene ältere Compact-Overrides ersetzen, damit ihre Polygonmaske nicht weiter greift.

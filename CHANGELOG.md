@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.34 — 2026-12-04
+
+- Prefer optional `ptw_NNN_compact.webp` artwork on broadcast pages, falling back to the panorama; explicit image assignments retain priority.
+- Give compact headers equal-width text/image columns, separate adventure numbering and title, and native painted image edges without polygon clipping or CSS masks.
+- Place header text above the image on mobile and correct text contrast. Use a gentle lower-left gradient instead of a dark box or full-width shading on panoramas.
+- No database schema changes. Replace older site-level compact CSS overrides to remove their polygon mask.
+
 ## 1.4.33 — 2026-12-04
 
 - Add optional adventure illustrations: automatic `ptw/NNN/ptw_NNN.webp` lookup below the module archive root, manual override, alternative text and crop focus. Requires the new optional `tl_adventure` fields.

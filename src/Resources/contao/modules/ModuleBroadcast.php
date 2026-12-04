@@ -261,7 +261,7 @@ class ModuleBroadcast extends ModulePTW
 
 		$this->loadLanguageFile('tl_module');
 		$this->Template->adventure = $objAdventure->row();
-        $this->Template->adventureIllustration = AdventureIllustration::resolve($objAdventure->row(), $this->aurigaArchiveRoot ?: null);
+        $this->Template->adventureIllustration = AdventureIllustration::resolve($objAdventure->row(), $this->aurigaArchiveRoot ?: null, true);
 		$this->Template->urlUp = $objPageAdventure->getFrontendUrl('/adventure/' . $objBroadcast->pid);
 		$this->Template->broadcasts = $arrBroadcasts;
 		$this->Template->lngAdventureStory = $GLOBALS['TL_LANG']['tl_module']['adventure_story'];

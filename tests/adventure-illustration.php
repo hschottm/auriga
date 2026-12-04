@@ -18,3 +18,5 @@ foreach ($cases as [$root, $number, $expected]) {
     }
 }
 echo "OK: adventure numbers, padding, root normalization and invalid paths.\n";
+
+if (AdventureIllustration::archivePath('files/archive', '1', true) !== 'files/archive/ptw/001/ptw_001_compact.webp') throw new RuntimeException('Compact path failed');

@@ -9,15 +9,15 @@ use Contao\Image\ResizeConfiguration;
 /** Optional artwork: selected file first, then one conventional archive path. */
 final class AdventureIllustration
 {
-    public static function archivePath(string $root, string $number): ?string
+    public static function archivePath(string $root, string $number, bool $compact = false): ?string
     {
         if (!preg_match('/^[0-9]{1,3}$/D', $number) || (int) $number < 1) return null;
         if (!str_starts_with($root, 'files/') || str_contains($root, '..')) return null;
         $number = str_pad((string) (int) $number, 3, '0', STR_PAD_LEFT);
-        return rtrim($root, '/') . '/ptw/' . $number . '/ptw_' . $number . '.webp';
+        return rtrim($root, '/') . '/ptw/' . $number . '/ptw_' . $number . ($compact ? '_compact' : '') . '.webp';
     }
 
-    public static function resolve(array $adventure, ?string $archiveRoot = null): ?array
+    public static function resolve(array $adventure, ?string $archiveRoot = null, bool $compact = false): ?array
     {
         $container = System::getContainer();
         $root = $container->getParameter('kernel.project_dir');
@@ -30,7 +30,10 @@ final class AdventureIllustration
             $folder = FilesModel::findByUuid($archiveRoot);
             if ($folder) {
                 $path = self::archivePath($folder->path, (string) ($adventure['numbering'] ?? ''));
-                if ($path) $paths[] = $path;
+                if ($path) {
+                    if ($compact) $paths[] = self::archivePath($folder->path, (string) $adventure['numbering'], true);
+                    $paths[] = $path;
+                }
             }
         }
         foreach ($paths as $path) {
