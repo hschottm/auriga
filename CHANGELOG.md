@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.45 — 2026-12-06
+
+- Retain the session's page-size preference when entering search via broadcast/song links or explicit scopes without a result count; explicit counts still take precedence.
+- Distinguish scope tabs with an underline from filled action buttons and the outlined reset action.
+- Regression tests cover legacy links, explicit counts and returning to search. No index update required.
+
 ## 1.4.44 — 2026-12-06
 
 - Sort music results by clicking title, artist, album, year, label code, broadcast or usage headers; toggle direction, show accessible sort state and sort before pagination.

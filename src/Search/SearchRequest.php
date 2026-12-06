@@ -48,6 +48,11 @@ final class SearchRequest
         if (($input['areset'] ?? null) === '1') {
             return new self(['aq'=>$input['aq'] ?? '']);
         }
+        // Page size is a display preference, including for links from broadcast/song pages.
+        // Those links specify a search but usually do not include a result count.
+        if (!array_key_exists('ar', $input) && !array_key_exists('results', $input) && array_key_exists('ar', $saved)) {
+            $input['ar'] = $saved['ar'];
+        }
         $complete = array_key_exists('av', $input) || array_key_exists('search', $input)
             || array_key_exists('as', $input) || array_key_exists('ak', $input);
         return new self($complete ? $input : array_replace($saved, $input));

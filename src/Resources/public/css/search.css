@@ -4,9 +4,11 @@
 .auriga-unified-search .auriga-search-bar{display:flex;gap:.6rem;margin-block:.6rem 1.2rem}
 .auriga-unified-search input[type=search],.auriga-unified-search input[type=number],.auriga-unified-search select{box-sizing:border-box;min-width:0;width:100%;padding:.75rem;border:1px solid #9aabbe;border-radius:.45rem;background:#fff;color:#212529;font:inherit}
 .auriga-unified-search button{padding:.75rem 1.2rem;border:1px solid var(--auriga-blue);border-radius:.45rem;background:var(--auriga-blue);color:#fff;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
-.auriga-unified-search .auriga-search-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
-.auriga-unified-search .auriga-search-tabs button{background:#fff;color:#164e85;border-color:var(--auriga-line)}
-.auriga-unified-search .auriga-search-tabs button[aria-pressed=true]{background:var(--auriga-blue);border-color:var(--auriga-blue);color:#fff}
+.auriga-unified-search .auriga-search-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;border-bottom:1px solid #9aabbe}
+.auriga-unified-search .auriga-search-tabs button{background:transparent;color:var(--auriga-muted);border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;box-shadow:none}
+.auriga-unified-search .auriga-search-tabs button[aria-pressed=true]{background:transparent;border-bottom-color:var(--auriga-blue);color:var(--auriga-blue)}
+.auriga-unified-search .auriga-search-tabs button:hover{background:#e8f0fa;color:#164e85}
+.auriga-unified-search button:not([aria-pressed]):hover{filter:brightness(.94)}
 .auriga-unified-search summary{cursor:pointer;padding:.65rem 0;color:#164e85;font-weight:600;min-height:44px;box-sizing:border-box}
 .auriga-unified-search .auriga-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem;margin-block:1rem}
 .auriga-unified-search fieldset{min-width:0;padding:0;border:0;margin:0}
