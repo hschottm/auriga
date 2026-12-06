@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.47 — 2026-12-06
+
+- Remove broadcast storycontent and lexicon description editors/schema definitions and all legacy database-text fallbacks. Frontend and search use assigned Markdown files exclusively.
+- Retain the story flag and adventure short descriptions. Lexicon entries without a Markdown file show the unavailable notice and are excluded from indexing.
+- Existing obsolete database columns are not automatically dropped. Update the search index to remove any legacy text-only lexicon documents.
+
 ## 1.4.46 — 2026-12-06
 
 - Remove the 1,000-result cap from story/lexicon pagination. Each index synchronization sets Meilisearch maxTotalHits to the complete document count, so it grows with the archive.

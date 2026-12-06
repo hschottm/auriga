@@ -39,11 +39,6 @@ $GLOBALS['TL_DCA']['tl_auriga_lexicon'] = [
             'eval' => ['filesOnly' => true, 'extensions' => 'md', 'fieldType' => 'radio', 'tl_class' => 'clr'],
             'sql' => 'binary(16) NULL',
         ],
-        'description' => [
-            'inputType' => 'textarea', 'search' => true,
-            'eval' => ['rows' => 20, 'preserveTags' => true, 'tl_class' => 'clr'],
-            'sql' => 'longtext NULL',
-        ],
         'published' => [
             'inputType' => 'checkbox', 'filter' => true,
             'eval' => ['doNotCopy' => true],
@@ -51,6 +46,6 @@ $GLOBALS['TL_DCA']['tl_auriga_lexicon'] = [
         ],
     ],
 ];
-foreach (['term', 'alias', 'description', 'markdownFile', 'published'] as $field) {
+foreach (['term', 'alias', 'markdownFile', 'published'] as $field) {
     $GLOBALS['TL_DCA']['tl_auriga_lexicon']['fields'][$field]['label'] = &$GLOBALS['TL_LANG']['tl_auriga_lexicon'][$field];
 }

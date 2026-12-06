@@ -124,8 +124,8 @@ class ModuleBroadcast extends ModulePTW
                 static function (string $text, string $path) use (&$storyHtmlParts, $markdownLinks, $storyBroadcastId): void {
                     $storyHtmlParts[] = StoryMarkdown::withStoryAnchors(StoryMarkdown::render($text, static fn (string $url) => $markdownLinks->resolve($url, $path)), $storyBroadcastId, $storyBroadcastId.'|'.$path);
                 });
-            $storyHtml = $storyContent !== null ? implode("\n", $storyHtmlParts) : StoryMarkdown::render((string) ($objBroadcast->storycontent ?? ''));
-            $storyContent ??= (string) ($objBroadcast->storycontent ?? '');
+            $storyHtml = $storyContent !== null ? implode("\n", $storyHtmlParts) : '';
+            $storyContent ??= ''; // Template data is derived exclusively from Markdown files.
             $arrFiles = self::recordingUrls(array_merge($arrFiles, \Contao\StringUtil::deserialize($objBroadcast->files, true)));
 			$arrSongs = array();
 			$objSong = $this->Database->prepare("SELECT tl_broadcast_song.*, tl_song_cover.cover FROM tl_broadcast_song LEFT JOIN tl_song_cover ON tl_broadcast_song.id = tl_song_cover.song WHERE tl_broadcast_song.pid = ? AND tl_broadcast_song.songtype <> ? ORDER BY sorting ASC")

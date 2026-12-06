@@ -36,8 +36,9 @@ final class SearchSources
                 array_push($documents, ...SearchDocument::story($text, $meta, $row['id'].'|'.$md));
             }
         }
-        foreach ($this->db->fetchAllAssociative("SELECT id, term, alias, markdownFile, description FROM tl_auriga_lexicon WHERE published = '1' AND alias IS NOT NULL AND alias != '' ORDER BY id") as $row) {
-            $text = (string)$row['description'];
+        foreach ($this->db->fetchAllAssociative("SELECT id, term, alias, markdownFile FROM tl_auriga_lexicon WHERE published = '1' AND alias IS NOT NULL AND alias != '' ORDER BY id") as $row) {
+            if (empty($row['markdownFile'])) continue;
+            $text = '';
             if (!empty($row['markdownFile'])) {
                 $path = $this->path($row['markdownFile'], 'Lexikoneintrag ID '.$row['id'].' ('.$row['term'].')');
                 if ($path === null || ($text = MarkdownFile::read($this->projectDir,$this->uploadPath,$path)) === null) throw new \RuntimeException('Lexicon Markdown unavailable for record '.$row['id']);

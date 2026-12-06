@@ -45,19 +45,21 @@ $db=Doctrine\DBAL\DriverManager::getConnection(['driver'=>'pdo_sqlite','memory'=
 $db->executeStatement('CREATE TABLE tl_broadcast_file (pid INTEGER, filename TEXT, sorting INTEGER)');
 $db->executeStatement('CREATE TABLE tl_broadcast (id INTEGER, pid INTEGER, date INTEGER, chapter INTEGER, hour INTEGER, files BLOB)');
 $db->executeStatement('CREATE TABLE tl_adventure (id INTEGER, numbering INTEGER, title TEXT)');
-$db->executeStatement('CREATE TABLE tl_auriga_lexicon (id INTEGER, term TEXT, alias TEXT, markdownFile BLOB, description TEXT, published TEXT)');
+$db->executeStatement('CREATE TABLE tl_auriga_lexicon (id INTEGER, term TEXT, alias TEXT, markdownFile BLOB, published TEXT)');
 $db->insert('tl_adventure',['id'=>1,'numbering'=>82,'title'=>'Physik und Wahnsinn']);
 $db->insert('tl_broadcast',['id'=>1,'pid'=>1,'date'=>1000,'chapter'=>1,'hour'=>2,'files'=>serialize(['files/ptw/082/a.mp3'])]);
 $db->insert('tl_broadcast_file',['pid'=>1,'filename'=>'files/ptw/082/a.mp3','sorting'=>1]);
-$db->insert('tl_auriga_lexicon',['id'=>2,'term'=>'Rimski','alias'=>'rimski','description'=>'Ein Einhorn','published'=>'1']);
-$db->insert('tl_auriga_lexicon',['id'=>3,'term'=>'Secret','alias'=>'secret','description'=>'Private','published'=>'']);
+$db->insert('tl_auriga_lexicon',['id'=>2,'term'=>'Rimski','alias'=>'rimski','markdownFile'=>'files/lexicon-fixture.md','published'=>'1']);
+$db->insert('tl_auriga_lexicon',['id'=>3,'term'=>'Secret','alias'=>'secret','published'=>'']);
+$db->insert('tl_auriga_lexicon',['id'=>4,'term'=>'No file','alias'=>'no-file','published'=>'1']);
+file_put_contents($dir.'/files/lexicon-fixture.md', '# Rimski'."\n\n".'Ein Einhorn');
 $source=new SearchSources($db,$dir,'files');$all=$source->documents();
 check(count($all)===3,'Source deduplication and unpublished exclusion');
 file_put_contents($dir.'/files/ptw/082/a.md',"\xFF");
 try{$source->documents();throw new Exception('Expected invalid file failure');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'Markdown'),'Unreadable file aborts pruning');}
 unlink($dir.'/files/ptw/082/a.md');rmdir($dir.'/files/ptw/082');
 try{$source->documents();throw new Exception('Expected missing mount failure');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'directory unavailable'),'Missing mount aborts pruning');}
-rmdir($dir.'/files/ptw');rmdir($dir.'/files');rmdir($dir);
+unlink($dir.'/files/lexicon-fixture.md');rmdir($dir.'/files/ptw');rmdir($dir.'/files');rmdir($dir);
 echo "OK: extraction, timestamps, escaping inputs, filtering, hybrid opt-in, errors, source selection and mount protection\n";
 if ($url=getenv('AURIGA_MEILI_TEST_URL')) {
     $index='auriga_test_'.bin2hex(random_bytes(5));$http=HttpClient::create();$key='auriga-disposable-test-key-only';

@@ -118,7 +118,7 @@ Das bestehende Frontendmodul **Auriga-Suche** ist jetzt die gemeinsame Suchoberf
 
 ```sh
 cd /volume1/docker/nasbrill
-sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.46 --with-all-dependencies
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.47 --with-all-dependencies
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console cache:clear --env=prod
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console assets:install public --env=prod
 ```
