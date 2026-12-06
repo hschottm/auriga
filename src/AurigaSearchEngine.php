@@ -21,7 +21,7 @@ final class AurigaSearchEngine
         $filter = [];
         if (in_array($kind, ['story', 'lexicon'], true)) $filter[] = 'kind = "'.$kind.'"';
         if ($adventure > 0) $filter[] = 'adventure = '.$adventure;
-        $options = ['q'=>$query, 'page'=>max(1,min(intdiv(1000, $perPage),$page)), 'hitsPerPage'=>$perPage,
+        $options = ['q'=>$query, 'page'=>max(1,$page), 'hitsPerPage'=>$perPage,
             'attributesToRetrieve'=>['id','kind','recordId','date','title','adventure','chapter','hour','time','start','end','alias','anchor','text'],
             'attributesToCrop'=>['text:45'], 'cropMarker'=>'…', 'filter'=>$filter];
         if ($kind === 'story' && in_array($sort, ['adventure_asc','adventure_desc'], true)) {
@@ -59,7 +59,7 @@ final class AurigaSearchEngine
         $settings = ['searchableAttributes'=>['title','text'], 'filterableAttributes'=>['kind','adventure'],
             'sortableAttributes'=>['adventure','chapter','hour','start','id'],
             'rankingRules'=>['sort','words','typo','proximity','attribute','exactness'],
-            'displayedAttributes'=>['*'], 'pagination'=>['maxTotalHits'=>1000]];
+            'displayedAttributes'=>['*'], 'pagination'=>['maxTotalHits'=>max(1, count($documents))]];
         $current = $this->request('GET', '/indexes/'.$this->index.'/settings');
         $delta = [];
         foreach ($settings as $name=>$value) if (($current[$name] ?? null) !== $value) $delta[$name] = $value;

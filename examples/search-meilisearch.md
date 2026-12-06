@@ -118,7 +118,7 @@ Das bestehende Frontendmodul **Auriga-Suche** ist jetzt die gemeinsame Suchoberf
 
 ```sh
 cd /volume1/docker/nasbrill
-sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.45 --with-all-dependencies
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.46 --with-all-dependencies
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console cache:clear --env=prod
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console assets:install public --env=prod
 ```
@@ -151,3 +151,7 @@ Nach dem Update einmal ohne `--dry-run` ausführen, damit Meilisearch die neuen 
 ```bash
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console auriga:search:index --env=prod
 ```
+
+### Alle Treffer erreichen ab 1.4.46
+
+Die bisherige Grenze von 1.000 Gesamttreffern für Geschichten und Lexikon entfällt. `auriga:search:index` setzt `pagination.maxTotalHits` bei jedem regulären Lauf auf die Anzahl der Dokumente des vollständigen Indexbestands (mindestens 1). Nach dem Update den Indexbefehl einmal ohne `--dry-run` ausführen. Die Einstellung wächst mit dem Bestand. Die Auswahl von bis zu 1.000 Treffern **pro Seite** bleibt unverändert; weitere Treffer sind über das Paging erreichbar. Breite Suchanfragen können mit größerem Bestand mehr Rechenzeit benötigen.

@@ -79,6 +79,15 @@ if ($url=getenv('AURIGA_MEILI_TEST_URL')) {
         check(array_column($engine->search('Sortfixture','story',0,1,10,'adventure_asc')['hits'],'adventure')===[2,9,10],'Real numeric adventure order across relevance differences');
         check(array_column($engine->search('Sortfixture','story',0,1,10,'adventure_desc')['hits'],'adventure')===[10,9,2],'Real descending adventure order');
         $engine->synchronize(array_merge($docs,$lex));
+        $many=[];
+        for ($i=0;$i<1005;$i++) {
+            $d=$docs[0];$d['id']='paging_'.$i;$d['hash']='paging_'.$i;$d['start']=$i;
+            $d['text']='Pagingfixture';$many[]=$d;
+        }
+        $engine->synchronize($many);
+        $page=$engine->search('Pagingfixture','story',0,101,10,'adventure_asc');
+        check($page['totalHits']===1005 && count($page['hits'])===5 && $page['hits'][0]['start']===1000,'All results beyond 1000 reachable');
+        $engine->synchronize(array_merge($docs,$lex));
         $changed=$docs[0];$changed['text']='Rimski findet Wunderbananen';$changed['hash']='changed';
         $r=$engine->synchronize([$changed]);check($r['updated']===1 && $r['deleted']===2,'Updates and removal');
         check($engine->search('Wunderbananen')['totalHits']===1 && $engine->search('Flostre')['totalHits']===0,'Fresh results');

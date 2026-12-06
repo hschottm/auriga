@@ -83,7 +83,7 @@ final class ModuleSearch extends ModulePTW
         foreach ($kinds as $kind) {
             $group = ['kind'=>$kind, 'title'=>$labels[$kind], 'results'=>[], 'total'=>0, 'error'=>'', 'more'=>'', 'previous'=>'', 'next'=>''];
             $preview = $state->scope === 'all' || ($state->scope === 'text' && $state->kind === '');
-            $page = $preview ? 1 : ($kind === 'music' ? $state->page : min(intdiv(1000, $state->perPage), $state->page));
+            $page = $preview ? 1 : $state->page;
             $changes = ['as'=>$kind === 'music' ? 'music' : 'text', 'ak'=>$kind === 'music' ? $state->kind : $kind];
             try {
                 // Optional song page: broadcast links also make music results usable on existing modules.
@@ -131,7 +131,6 @@ final class ModuleSearch extends ModulePTW
                 } else {
                     if ($page > 1) $group['previous'] = $state->url($base, array_merge($changes, ['ap'=>$page-1]));
                     $last = (int)($result['totalPages'] ?? 0);
-                    if ($kind !== 'music') $last = min(intdiv(1000, $state->perPage), $last);
                     if ($page < $last) $group['next'] = $state->url($base, array_merge($changes, ['ap'=>$page+1]));
                 }
             } catch (\Throwable $e) {

@@ -123,7 +123,7 @@ check(count($sized['groups'][0]['results'])===20 && str_contains($sized['groups'
 $sizedNext=$run(['aq'=>'Song','as'=>'music','ar'=>20,'ap'=>2]);
 check(count($sizedNext['groups'][0]['results'])===5 && $sizedNext['groups'][0]['next']==='','Module last page with changed size');
 $requests=[];$run(['aq'=>'Rimski','as'=>'text','ak'=>'story','ar'=>50,'ap'=>999]);
-check($requests[0]['hitsPerPage']===50 && $requests[0]['page']===20,'Meilisearch page size and 1000-hit boundary');
+check($requests[0]['hitsPerPage']===50 && $requests[0]['page']===999,'Meilisearch page size without 1000-hit boundary');
 $legacy=$run(['search'=>'Song','field'=>'title','page'=>2]);
 check($legacy['scope']==='music' && count($legacy['groups'][0]['results'])===10,'Old DPI query works on unified page');
 Contao\PageModel::$pages[2]->protected=true;$partial=$run(['aq'=>'Rimski']);

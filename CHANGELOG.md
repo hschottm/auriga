@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.46 — 2026-12-06
+
+- Remove the 1,000-result cap from story/lexicon pagination. Each index synchronization sets Meilisearch maxTotalHits to the complete document count, so it grows with the archive.
+- Keep per-page choices unchanged; music results already had no 1,000-result total cap.
+- Verify access to results 1,001–1,005 against a real Meilisearch instance. Run `auriga:search:index` after updating to apply the new pagination setting.
+
 ## 1.4.45 — 2026-12-06
 
 - Retain the session's page-size preference when entering search via broadcast/song links or explicit scopes without a result count; explicit counts still take precedence.
