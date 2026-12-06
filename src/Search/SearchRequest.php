@@ -34,9 +34,26 @@ final class SearchRequest
         $this->page = max(1, min(100000, (int) $get($legacy ? 'page' : 'ap')));
     }
 
+    /** Complete links/forms are independent of remembered filters, including unchecked boxes. */
+    public static function remembered(array $input, array $saved): self
+    {
+        if (($input['areset'] ?? null) === '1') {
+            return new self(['aq'=>$input['aq'] ?? '']);
+        }
+        $complete = array_key_exists('av', $input) || array_key_exists('search', $input)
+            || array_key_exists('as', $input) || array_key_exists('ak', $input);
+        return new self($complete ? $input : array_replace($saved, $input));
+    }
+
+    public function preferences(): array
+    {
+        return ['as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses,
+            'aa'=>$this->adventure, 'ar'=>$this->perPage];
+    }
+
     public function url(string $base, array $changes = []): string
     {
-        $state = array_replace(['aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage], $changes);
+        $state = array_replace(['av'=>1, 'aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage], $changes);
         return $base.(str_contains($base, '?') ? '&' : '?').http_build_query($state, '', '&', PHP_QUERY_RFC3986);
     }
 }

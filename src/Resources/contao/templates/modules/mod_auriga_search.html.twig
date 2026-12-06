@@ -3,6 +3,7 @@
   {% if headline|default %}<{{ hl }}>{{ headline }}</{{ hl }}>{% endif %}
   {% block search_form %}
   <form method="get" action="{{ action }}" role="search" class="auriga-search-form">
+    <input type="hidden" name="av" value="1">
     <label for="{{ searchId }}-q">{{ labels.query }}</label>
     <div class="auriga-search-bar">
       <input id="{{ searchId }}-q" name="aq" type="search" value="{{ query }}" maxlength="200" placeholder="{{ labels.placeholder }}">
@@ -17,6 +18,7 @@
       <label for="{{ searchId }}-size">{{ labels.perPage }}</label>
       <select id="{{ searchId }}-size" name="ar">{% for size in pageSizes %}<option value="{{ size }}"{% if perPage == size %} selected{% endif %}>{{ size }}</option>{% endfor %}</select>
       <button type="submit" name="as" value="{{ scope }}">{{ labels.applySize }}</button>
+      <button type="submit" name="areset" value="1" class="auriga-filter-reset" formnovalidate>{{ labels.reset }}</button>
       {% if scope == 'all' or (scope == 'text' and not kind) %}<span class="auriga-search-hint">{{ labels.previewHint }}</span>{% endif %}
     </div>
     <details class="auriga-search-filters">

@@ -1,6 +1,6 @@
 <?php
 $GLOBALS['TL_LANG']['auriga_search'] = [
-    'perPage'=>'Results per page', 'applySize'=>'Apply', 'previewHint'=>'The overview shows three results per category; this setting applies to the full result lists.', 'musicResults'=>'Music results', 'broadcast'=>'Broadcast',
+    'reset'=>'Reset filters', 'perPage'=>'Results per page', 'applySize'=>'Apply', 'previewHint'=>'The overview shows three results per category; this setting applies to the full result lists.', 'musicResults'=>'Music results', 'broadcast'=>'Broadcast',
     'query'=>'Search Auriga', 'placeholder'=>'Search term, title, artist or person …',
     'scope'=>'Search scope', 'all'=>'Everything', 'music'=>'Music', 'text'=>'Adventures & lexicon', 'story'=>'Adventure stories', 'lexicon'=>'Lexicon',
     'adventure'=>'Adventure number (optional)', 'adventureShort'=>'Adventure', 'submit'=>'Search', 'chapter'=>'Chapter', 'hour'=>'Hour',

@@ -30,10 +30,15 @@ final class ModuleSearch extends ModulePTW
         $this->loadLanguageFile('auriga_search');
         $labels = $GLOBALS['TL_LANG']['auriga_search'];
         $input = [];
-        foreach (['aq','as','ak','af','au','aa','ap','search','field','page','ar','results'] as $name) {
+        foreach (['aq','as','ak','af','au','aa','ap','search','field','page','ar','results','av','areset'] as $name) {
             if (Input::get($name) !== null) $input[$name] = Input::get($name);
         }
-        $state = new SearchRequest($input);
+        $session = $this->session();
+        $preferenceKey = 'auriga_search_filters_'.$this->id;
+        $saved = $session->get($preferenceKey, []);
+        $state = SearchRequest::remembered($input, is_array($saved) ? $saved : []);
+        if (($input['areset'] ?? null) === '1') $session->remove($preferenceKey);
+        else $session->set($preferenceKey, $state->preferences());
         $base = $objPage->getFrontendUrl();
         $chips = [];
         if ($state->scope !== 'text') {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.41 — 2026-12-06
+
+- Remember unified-search filters and page size per frontend module in the visitor session, without storing the query or page number. Explicit full search links and legacy DPI links override remembered preferences.
+- Add Filter zurücksetzen to clear saved preferences, restore default filters and keep the current query. Explicit form state ensures unchecked music usage boxes stay unchecked.
+- Cover session restoration, query-only searches, empty checkbox selections, legacy links and reset in module tests. No migration or reindex required.
+
 ## 1.4.40 — 2026-12-06
 
 - Render every unified-search music result group as a compact semantic table with song, artist, album, year, label code, usage and broadcast columns; keep wide tables scrollable on small screens.

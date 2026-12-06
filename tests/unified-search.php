@@ -15,6 +15,8 @@ namespace Contao {
 namespace Hschottm\AurigaBundle {
     class ModulePTW {
         public $Template;
+        public static $testSession;
+        protected function session() { return self::$testSession; }
         public $jumpTo_broadcast=1, $jumpTo_lexicon=2, $jumpTo_song=3, $id=9;
         protected function loadLanguageFile($name) { require __DIR__.'/../src/Resources/contao/languages/de/'.$name.'.php'; }
     }
@@ -79,7 +81,8 @@ $c->set(AurigaSearchEngine::class,new AurigaSearchEngine($client,'http://fixture
 Contao\System::$container=$c;
 Contao\PageModel::$pages=[1=>new Contao\PageModel('/sendung'),2=>new Contao\PageModel('/lexikon'),3=>new Contao\PageModel('/song')];
 $GLOBALS['objPage']=new class { public $cache=3600,$clientCache=3600; public function getFrontendUrl(){return '/suche';} };
-$run=static function(array $input) {
+$run=static function(array $input, bool $keepSession = false) {
+    if (!$keepSession || !Hschottm\AurigaBundle\ModulePTW::$testSession) Hschottm\AurigaBundle\ModulePTW::$testSession = new Symfony\Component\HttpFoundation\Session\Session(new Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage());
     Contao\Input::$values=$input;
     $module=new ModuleSearch();
     $module->Template=new class {
@@ -114,6 +117,20 @@ check($legacy['scope']==='music' && count($legacy['groups'][0]['results'])===10,
 Contao\PageModel::$pages[2]->protected=true;$partial=$run(['aq'=>'Rimski']);
 check($partial['groups'][2]['error']!=='' && $partial['groups'][0]['error']==='','Protected target fails only its own group');
 Contao\PageModel::$pages[2]->protected=false;
+$run(['aq'=>'Song','as'=>'music','af'=>'title','au'=>['musicbox'],'ar'=>20]);
+$remembered=$run([],true);
+check($remembered['scope']==='music' && $remembered['uses']===['musicbox'] && $remembered['perPage']===20 && $remembered['query']==='', 'Filters remembered without old query');
+$nextSearch=$run(['aq'=>'Other'],true);
+check($nextSearch['uses']===['musicbox'] && $nextSearch['field']==='title','Query-only request inherits filters');
+$unchecked=$run(['av'=>'1','aq'=>'Song','as'=>'music','af'=>'title','ar'=>20],true);
+check($unchecked['uses']===[],'Unchecking all usage boxes does not restore remembered values');
+$run(['as'=>'music','au'=>['wonder'],'ar'=>50]);
+$linked=$run(['search'=>'Song','field'=>'artist'],true);
+check($linked['uses']===[] && $linked['field']==='artist','Legacy links do not inherit hidden restrictions');
+$run(['as'=>'music','au'=>['wonder'],'ar'=>50]);
+$reset=$run(['areset'=>'1','aq'=>'Song','as'=>'music','au'=>['wonder'],'ar'=>50],true);
+check($reset['query']==='Song' && $reset['scope']==='all' && $reset['perPage']===10 && $reset['uses']===[], 'Reset retains query but restores default filters');
+check($run([],true)['uses']===[] && $run([],true)['scope']==='all','Reset clears stored preferences');
 // Real Twig with strict variables, same fixtures as module output.
 $twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules'),['autoescape'=>'html','strict_variables'=>true]);
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));

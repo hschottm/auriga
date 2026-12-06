@@ -43,3 +43,5 @@
 .auriga-unified-search .auriga-music-table tbody tr:nth-child(even){background:#f7f9fc}
 .auriga-unified-search .auriga-music-table td:first-child{min-width:9rem;font-weight:600}
 .auriga-unified-search .auriga-music-table .auriga-usage-badge{margin:0;font-size:.8rem}
+
+.auriga-unified-search button.auriga-filter-reset{background:#fff;color:#164e85;border-color:#9aabbe}
