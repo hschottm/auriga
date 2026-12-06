@@ -4,6 +4,7 @@
   {% block search_form %}
   <form method="get" action="{{ action }}" role="search" class="auriga-search-form">
     <input type="hidden" name="av" value="1">
+    <input type="hidden" name="ams" value="{{ musicSort }}"><input type="hidden" name="amd" value="{{ musicDirection }}">
     <label for="{{ searchId }}-q">{{ labels.query }}</label>
     <div class="auriga-search-bar">
       <input id="{{ searchId }}-q" name="aq" type="search" value="{{ query }}" maxlength="200" placeholder="{{ labels.placeholder }}">
@@ -21,6 +22,12 @@
       <button type="submit" name="areset" value="1" class="auriga-filter-reset" formnovalidate>{{ labels.reset }}</button>
       {% if scope == 'all' or (scope == 'text' and not kind) %}<span class="auriga-search-hint">{{ labels.previewHint }}</span>{% endif %}
     </div>
+    {% if scope != 'music' %}
+    <div class="auriga-page-size"><label for="{{ searchId }}-story-sort">{{ labels.storySort }}</label>
+      <select id="{{ searchId }}-story-sort" name="ats">{% for value in storySorts %}<option value="{{ value }}"{% if value == storySort %} selected{% endif %}>{{ labels[value] }}</option>{% endfor %}</select>
+      <button type="submit" name="as" value="{{ scope }}">{{ labels.applySize }}</button>
+    </div>
+    {% else %}<input type="hidden" name="ats" value="{{ storySort }}">{% endif %}
     <details class="auriga-search-filters">
       <summary>{{ labels.filters }}{% if chips %} ({{ chips|length }}){% endif %}</summary>
       <div class="auriga-filter-grid">
@@ -67,7 +74,9 @@
           <table class="table table-striped table-hover table-borderless auriga-tracks-table auriga-music-table">
             <caption>{{ labels.musicResults }}</caption>
             <thead class="border-top-0 border-start-0 border-end-0 border-dark border-3"><tr>
-              <th scope="col">{{ labels.broadcast }}</th><th colspan="2" scope="colgroup">{{ labels.title }}</th><th scope="col">{{ labels.artist }}</th><th colspan="2" scope="colgroup">{{ labels.album }}</th><th scope="col">{{ labels.year }}</th><th scope="col">{{ labels.labelcode }}</th><th scope="col">{{ labels.genres }}</th>
+              {% for field in ['broadcast','usage','title','artist','album','year','labelcode'] %}
+              <th{% if field == 'album' %} colspan="2" scope="colgroup"{% else %} scope="col"{% endif %} aria-sort="{{ musicHeaders[field].aria }}"><a href="{{ musicHeaders[field].url }}">{{ labels[field] }} <span aria-hidden="true">{{ musicHeaders[field].arrow }}</span></a></th>
+              {% endfor %}<th scope="col">{{ labels.genres }}</th>
             </tr></thead>
             <tbody>{% for result in group.results %}<tr>
               <td><a href="{{ result.broadcastUrl }}">{{ labels.adventureShort }} {{ result.adventure }} · {{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }}</a></td>

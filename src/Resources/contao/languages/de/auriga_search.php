@@ -16,3 +16,8 @@ $GLOBALS['TL_LANG']['auriga_search'] = [
 ];
 
 $GLOBALS['TL_LANG']['auriga_search']['genres'] = 'Musiktypen';
+
+$GLOBALS['TL_LANG']['auriga_search']['storySort'] = 'Abenteuer sortieren';
+$GLOBALS['TL_LANG']['auriga_search']['relevance'] = 'Relevanz';
+$GLOBALS['TL_LANG']['auriga_search']['adventure_asc'] = 'Abenteuer / Kapitel aufsteigend';
+$GLOBALS['TL_LANG']['auriga_search']['adventure_desc'] = 'Abenteuer / Kapitel absteigend';

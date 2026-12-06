@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.44 — 2026-12-06
+
+- Sort music results by clicking title, artist, album, year, label code, broadcast or usage headers; toggle direction, show accessible sort state and sort before pagination.
+- Add relevance and ascending/descending adventure/chapter sorting for story results. Remember both sort choices with filters and preserve them in links.
+- Configure Meilisearch sortable attributes and prioritize explicit sorting; relevance remains the default. Run `auriga:search:index` once after updating to apply the index settings.
+- Validate SQL ordering/pagination, state and links, and real Meilisearch numeric ordering.
+
 ## 1.4.43 — 2026-12-06
 
 - Replace legacy special-music GIF icons with a consistent SVG set: gold star for Wunderwerke, blue waveform for background music and teal jukebox for Musicbox von Cayo Coco.

@@ -13,7 +13,7 @@ final class AurigaSearchEngine
         if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $index)) throw new \InvalidArgumentException('Invalid Auriga search index name.');
     }
 
-    public function search(string $query, string $kind = '', int $adventure = 0, int $page = 1, int $perPage = 10): array
+    public function search(string $query, string $kind = '', int $adventure = 0, int $page = 1, int $perPage = 10, string $sort = 'relevance'): array
     {
         $query = trim($query);
         $perPage = in_array($perPage, Search\SearchRequest::PAGE_SIZES, true) ? $perPage : 10;
@@ -24,6 +24,10 @@ final class AurigaSearchEngine
         $options = ['q'=>$query, 'page'=>max(1,min(intdiv(1000, $perPage),$page)), 'hitsPerPage'=>$perPage,
             'attributesToRetrieve'=>['id','kind','recordId','date','title','adventure','chapter','hour','time','start','end','alias','anchor','text'],
             'attributesToCrop'=>['text:45'], 'cropMarker'=>'…', 'filter'=>$filter];
+        if ($kind === 'story' && in_array($sort, ['adventure_asc','adventure_desc'], true)) {
+            $direction = $sort === 'adventure_desc' ? 'desc' : 'asc';
+            $options['sort'] = array_map(static fn($field) => $field.':'.$direction, ['adventure','chapter','hour','start','id']);
+        }
         if ($this->embedder !== '') $options['hybrid'] = ['embedder'=>$this->embedder, 'semanticRatio'=>0.5];
         return $this->request('POST', '/indexes/'.$this->index.'/search', $options);
     }
@@ -53,6 +57,8 @@ final class AurigaSearchEngine
         if (!$exists) $this->wait($this->request('POST', '/indexes', ['uid'=>$this->index,'primaryKey'=>'id']));
         // Do not touch embedders: a future explicitly configured semantic setup survives ordinary indexing.
         $settings = ['searchableAttributes'=>['title','text'], 'filterableAttributes'=>['kind','adventure'],
+            'sortableAttributes'=>['adventure','chapter','hour','start','id'],
+            'rankingRules'=>['sort','words','typo','proximity','attribute','exactness'],
             'displayedAttributes'=>['*'], 'pagination'=>['maxTotalHits'=>1000]];
         $current = $this->request('GET', '/indexes/'.$this->index.'/settings');
         $delta = [];

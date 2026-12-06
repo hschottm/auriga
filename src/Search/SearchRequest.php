@@ -7,6 +7,11 @@ namespace Hschottm\AurigaBundle\Search;
 final class SearchRequest
 {
     public const PAGE_SIZES = [10, 20, 50, 100, 1000];
+    public const MUSIC_SORTS = ['title','artist','album','year','labelcode','broadcast','usage'];
+    public const STORY_SORTS = ['relevance','adventure_asc','adventure_desc'];
+    public string $musicSort;
+    public string $musicDirection;
+    public string $storySort;
     public int $perPage;
     public string $query;
     public string $scope;
@@ -19,6 +24,9 @@ final class SearchRequest
     public function __construct(array $input)
     {
         $get = static fn(string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
+        $this->musicSort = in_array($get('ams'), self::MUSIC_SORTS, true) ? $get('ams') : 'artist';
+        $this->musicDirection = $get('amd') === 'desc' ? 'desc' : 'asc';
+        $this->storySort = in_array($get('ats'), self::STORY_SORTS, true) ? $get('ats') : 'relevance';
         $legacy = !array_key_exists('aq', $input) && array_key_exists('search', $input);
         $size = (int) $get(array_key_exists('ar', $input) ? 'ar' : 'results');
         $this->perPage = in_array($size, self::PAGE_SIZES, true) ? $size : 10;
@@ -48,12 +56,12 @@ final class SearchRequest
     public function preferences(): array
     {
         return ['as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses,
-            'aa'=>$this->adventure, 'ar'=>$this->perPage];
+            'aa'=>$this->adventure, 'ar'=>$this->perPage, 'ams'=>$this->musicSort, 'amd'=>$this->musicDirection, 'ats'=>$this->storySort];
     }
 
     public function url(string $base, array $changes = []): string
     {
-        $state = array_replace(['av'=>1, 'aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage], $changes);
+        $state = array_replace(['av'=>1, 'aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage, 'ams'=>$this->musicSort, 'amd'=>$this->musicDirection, 'ats'=>$this->storySort], $changes);
         return $base.(str_contains($base, '?') ? '&' : '?').http_build_query($state, '', '&', PHP_QUERY_RFC3986);
     }
 }

@@ -70,6 +70,15 @@ if ($url=getenv('AURIGA_MEILI_TEST_URL')) {
         $r=$engine->search('Rimski','story',82);check($r['totalHits']===1 && $r['hits'][0]['start']===70,'Search and metadata');
         check($engine->search('Rimski','lexicon')['totalHits']===1,'Lexicon filter');
         check($engine->search('Niemalsquellentreffer')['totalHits']===0,'Excluded source text');
+        $ordered=[];
+        foreach ([10,2,9] as $number) {
+            $d=$docs[0];$d['id']='sort_'.$number;$d['hash']='sort_'.$number;$d['adventure']=$number;
+            $d['text']=$number===10 ? 'Sortfixture' : 'Sortfixture in a longer passage';$ordered[]=$d;
+        }
+        $engine->synchronize(array_merge($docs,$lex,$ordered));
+        check(array_column($engine->search('Sortfixture','story',0,1,10,'adventure_asc')['hits'],'adventure')===[2,9,10],'Real numeric adventure order across relevance differences');
+        check(array_column($engine->search('Sortfixture','story',0,1,10,'adventure_desc')['hits'],'adventure')===[10,9,2],'Real descending adventure order');
+        $engine->synchronize(array_merge($docs,$lex));
         $changed=$docs[0];$changed['text']='Rimski findet Wunderbananen';$changed['hash']='changed';
         $r=$engine->synchronize([$changed]);check($r['updated']===1 && $r['deleted']===2,'Updates and removal');
         check($engine->search('Wunderbananen')['totalHits']===1 && $engine->search('Flostre')['totalHits']===0,'Fresh results');
@@ -81,7 +90,7 @@ $twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Res
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
 $twig->getRuntime(Twig\Runtime\EscaperRuntime::class)->addSafeClass(Contao\CoreBundle\String\HtmlAttributes::class, ['html']);
 require __DIR__.'/../src/Resources/contao/languages/de/auriga_search.php';
-$data=['perPage'=>10,'pageSizes'=>Hschottm\AurigaBundle\Search\SearchRequest::PAGE_SIZES,'searchId'=>'search-1','labels'=>$GLOBALS['TL_LANG']['auriga_search'],'query'=>'"><script>alert(1)</script>', 'scope'=>'text','kind'=>'story','field'=>'all','uses'=>[],'chips'=>[],
+$data=['musicSort'=>'artist','musicDirection'=>'asc','storySort'=>'relevance','storySorts'=>Hschottm\AurigaBundle\Search\SearchRequest::STORY_SORTS,'perPage'=>10,'pageSizes'=>Hschottm\AurigaBundle\Search\SearchRequest::PAGE_SIZES,'searchId'=>'search-1','labels'=>$GLOBALS['TL_LANG']['auriga_search'],'query'=>'"><script>alert(1)</script>', 'scope'=>'text','kind'=>'story','field'=>'all','uses'=>[],'chips'=>[],
     'fields'=>Hschottm\AurigaBundle\Search\MusicSearch::FIELDS,'usages'=>array_keys(Hschottm\AurigaBundle\Search\MusicSearch::TYPES),
     'adventure'=>82,'action'=>'/suche','searched'=>true,'error'=>'',
     'groups'=>[['kind'=>'story','title'=>'Geschichten','total'=>1,'error'=>'','more'=>'','previous'=>'','next'=>'/suche?aq=Rimski&ap=2',

@@ -30,7 +30,7 @@ final class ModuleSearch extends ModulePTW
         $this->loadLanguageFile('auriga_search');
         $labels = $GLOBALS['TL_LANG']['auriga_search'];
         $input = [];
-        foreach (['aq','as','ak','af','au','aa','ap','search','field','page','ar','results','av','areset'] as $name) {
+        foreach (['aq','as','ak','af','au','aa','ap','search','field','page','ar','results','av','areset','ams','amd','ats'] as $name) {
             if (Input::get($name) !== null) $input[$name] = Input::get($name);
         }
         $session = $this->session();
@@ -40,6 +40,15 @@ final class ModuleSearch extends ModulePTW
         if (($input['areset'] ?? null) === '1') $session->remove($preferenceKey);
         else $session->set($preferenceKey, $state->preferences());
         $base = $objPage->getFrontendUrl();
+        $musicHeaders = [];
+        foreach (SearchRequest::MUSIC_SORTS as $field) {
+            $active = $state->musicSort === $field;
+            $musicHeaders[$field] = [
+                'url'=>$state->url($base, ['as'=>'music','ams'=>$field,'amd'=>$active && $state->musicDirection === 'asc' ? 'desc' : 'asc','ap'=>1]),
+                'aria'=>$active ? ($state->musicDirection === 'asc' ? 'ascending' : 'descending') : 'none',
+                'arrow'=>$active ? ($state->musicDirection === 'asc' ? '↑' : '↓') : '↕',
+            ];
+        }
         $chips = [];
         if ($state->scope !== 'text') {
             foreach ($state->uses as $use) $chips[] = ['label'=>$labels[$use], 'url'=>$state->url($base, ['au'=>array_values(array_diff($state->uses, [$use])), 'ap'=>1])];
@@ -53,6 +62,7 @@ final class ModuleSearch extends ModulePTW
         $this->Template->setData(array_merge($this->Template->getData(), [
             'searchId'=>'auriga-search-'.$this->id, 'labels'=>$labels, 'query'=>$state->query,
             'scope'=>$state->scope, 'kind'=>$state->kind, 'field'=>$state->field, 'uses'=>$state->uses, 'adventure'=>$state->adventure,
+            'musicHeaders'=>$musicHeaders, 'musicSort'=>$state->musicSort, 'musicDirection'=>$state->musicDirection, 'storySort'=>$state->storySort, 'storySorts'=>SearchRequest::STORY_SORTS,
             'perPage'=>$state->perPage, 'pageSizes'=>SearchRequest::PAGE_SIZES,
             'fields'=>MusicSearch::FIELDS, 'usages'=>array_keys(MusicSearch::TYPES), 'chips'=>$chips,
             'action'=>$base, 'searched'=>(bool)$searched, 'error'=>'', 'groups'=>[],
@@ -80,12 +90,12 @@ final class ModuleSearch extends ModulePTW
                 $target = $this->publicPage($kind === 'lexicon' ? $this->jumpTo_lexicon : $this->jumpTo_broadcast);
                 if (!$target) throw new \RuntimeException('Missing or non-public search target page for '.$kind);
                 if ($kind === 'music') {
-                    $result = (new MusicSearch($db))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage);
+                    $result = (new MusicSearch($db))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage, $state->musicSort, $state->musicDirection);
                     $page = $result['page'];
                     $songPage = $this->publicPage($this->jumpTo_song);
                     $genres = $db->fetchAllKeyValue('SELECT id, name FROM tl_genre');
                 } else {
-                    $result = $container->get(AurigaSearchEngine::class)->search($state->query, $kind, $kind === 'story' ? $state->adventure : 0, $page, $preview ? 10 : $state->perPage);
+                    $result = $container->get(AurigaSearchEngine::class)->search($state->query, $kind, $kind === 'story' ? $state->adventure : 0, $page, $preview ? 10 : $state->perPage, $state->storySort);
                 }
                 foreach ($result['hits'] ?? [] as $hit) {
                     if ($kind === 'music') {

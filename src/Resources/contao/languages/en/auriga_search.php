@@ -16,3 +16,8 @@ $GLOBALS['TL_LANG']['auriga_search'] = [
 ];
 
 $GLOBALS['TL_LANG']['auriga_search']['genres'] = 'Genres';
+
+$GLOBALS['TL_LANG']['auriga_search']['storySort'] = 'Sort adventures';
+$GLOBALS['TL_LANG']['auriga_search']['relevance'] = 'Relevance';
+$GLOBALS['TL_LANG']['auriga_search']['adventure_asc'] = 'Adventure / chapter ascending';
+$GLOBALS['TL_LANG']['auriga_search']['adventure_desc'] = 'Adventure / chapter descending';

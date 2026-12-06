@@ -59,6 +59,13 @@ check((new SearchRequest(['search'=>'Song','results'=>'50']))->perPage===50,'Leg
 check((new SearchRequest(['ar'=>['bad']]))->perPage===10,'Array size rejected');
 parse_str(parse_url((new SearchRequest(['ar'=>'20']))->url('/suche',['ap'=>2]),PHP_URL_QUERY),$sizeState);
 check($sizeState['ar']==20,'Page size preserved in URLs');
+$sorted=$music->search('Song','title',[],1,10,'title','desc');
+check($sorted['hits'][0]['title']==='Song 25' && $music->search('Song','title',[],2,10,'title','desc')['hits'][0]['title']==='Song 15','Descending sort precedes pagination');
+check($music->search('Song','title',[],1,10,'title','asc')['hits'][0]['title']==='Song 01','Ascending title order');
+check(count($music->search('Song','title',[],1,10,'title; DROP TABLE tl_broadcast_song','bad')['hits'])===10,'Sort SQL allowlist');
+$sortState=new SearchRequest(['ams'=>'title','amd'=>'desc','ats'=>'adventure_desc']);
+check(SearchRequest::remembered([], $sortState->preferences())->storySort==='adventure_desc','Sort preferences remembered');
+check((new SearchRequest(['ams'=>['invalid'],'amd'=>'bad','ats'=>'bad']))->musicSort==='artist','Malformed sort rejected');
 $first=$music->search('Song','title');$second=$music->search('Song','title',[],2);
 check(count($first['hits'])===10 && count(array_intersect(array_column($first['hits'],'id'),array_column($second['hits'],'id')))===0,'Stable disjoint pagination');
 check($music->search('Song','title',[],999)['page']===3,'Clamp last music page');
@@ -136,6 +143,12 @@ $run(['as'=>'music','au'=>['wonder'],'ar'=>50]);
 $reset=$run(['areset'=>'1','aq'=>'Song','as'=>'music','au'=>['wonder'],'ar'=>50],true);
 check($reset['query']==='Song' && $reset['scope']==='all' && $reset['perPage']===10 && $reset['uses']===[], 'Reset retains query but restores default filters');
 check($run([],true)['uses']===[] && $run([],true)['scope']==='all','Reset clears stored preferences');
+$sortedModule=$run(['aq'=>'Song','as'=>'music','ams'=>'title','amd'=>'desc','ap'=>2]);
+check($sortedModule['groups'][0]['results'][0]['title']==='Song 15','Module forwards sort and page');
+parse_str(parse_url($sortedModule['musicHeaders']['title']['url'],PHP_URL_QUERY),$sortLink);
+check($sortLink['amd']==='asc' && $sortLink['ap']==1 && $sortLink['aq']==='Song','Header toggles direction, preserves query and resets page');
+$run(['aq'=>'Rimski','as'=>'text','ak'=>'story','ats'=>'adventure_desc']);
+check(end($requests)['sort']===['adventure:desc','chapter:desc','hour:desc','start:desc','id:desc'],'Module forwards adventure sort');
 // Real Twig with strict variables, same fixtures as module output.
 $twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules'),['autoescape'=>'html','strict_variables'=>true]);
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
@@ -146,7 +159,8 @@ foreach([$data,$browse,$detail,$legacy,$run([]),$run(['aq'=>'x']),$run(['aq'=>['
 }
 $tableHtml=$twig->render('mod_auriga_search.html.twig',$sized);
 $dom=new DOMDocument();@$dom->loadHTML('<?xml encoding="utf-8" ?>'.$tableHtml);$xp=new DOMXPath($dom);
-check($xp->query('//table/tbody/tr')->length===20 && $xp->query('//table/thead/tr/th')->length===7,'Music rendered as compact semantic table');
+check($xp->query('//table/tbody/tr')->length===20 && $xp->query('//table/thead/tr/th')->length===8,'Music rendered as compact semantic table');
+check($xp->query('//th[@aria-sort="ascending"]/a')->length===1, 'Active header exposes accessible sort direction');
 check($xp->query('//select[@name="ar"]/option[@selected and @value="20"]')->length===1,'Selected size rendered');
 $html=$twig->render('mod_auriga_search.html.twig',$browse);
 check(str_contains($html,'value="musicbox" checked') && str_contains($html,'Filter (1)') && str_contains($html,'Musicbox von Cayo Coco'),'Visible collection state');
