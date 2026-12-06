@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.38 — 2026-12-06
+
+- Identify the broadcast/adventure/chapter/hour or lexicon entry and missing UUID when search indexing encounters a stale file assignment. Avoid suggesting that synchronization necessarily repairs old UUID references.
+
 ## 1.4.37 — 2026-12-06
 
 - Add Meilisearch-backed AurigaSearchEngine and an explicit, incremental story/lexicon index command with dry-run, task verification and missing-source protection.

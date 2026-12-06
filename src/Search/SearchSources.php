@@ -21,7 +21,7 @@ final class SearchSources
         foreach ($this->db->fetchAllAssociative('SELECT b.id, b.pid, b.`date`, b.chapter, b.hour, b.files, a.numbering, a.title FROM tl_broadcast b JOIN tl_adventure a ON a.id=b.pid ORDER BY b.id') as $row) {
             $seen = [];
             foreach (array_merge(StringUtil::deserialize($row['files'], true), $legacy[$row['id']] ?? []) as $reference) {
-                $path = $this->path($reference);
+                $path = $this->path($reference, sprintf('Sendung ID %d, Abenteuer %s, Kapitel %s, Stunde %s', $row['id'], $row['numbering'], $row['chapter'], $row['hour']));
                 if ($path === null || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'mp3') continue;
                 $md = substr($path,0,-4).'.md';
                 if (isset($seen[$md])) continue;
@@ -39,7 +39,7 @@ final class SearchSources
         foreach ($this->db->fetchAllAssociative("SELECT id, term, alias, markdownFile, description FROM tl_auriga_lexicon WHERE published = '1' AND alias IS NOT NULL AND alias != '' ORDER BY id") as $row) {
             $text = (string)$row['description'];
             if (!empty($row['markdownFile'])) {
-                $path = $this->path($row['markdownFile']);
+                $path = $this->path($row['markdownFile'], 'Lexikoneintrag ID '.$row['id'].' ('.$row['term'].')');
                 if ($path === null || ($text = MarkdownFile::read($this->projectDir,$this->uploadPath,$path)) === null) throw new \RuntimeException('Lexicon Markdown unavailable for record '.$row['id']);
             }
             $meta = ['recordId'=>(int)$row['id'], 'date'=>'', 'title'=>$row['term'], 'adventure'=>0, 'chapter'=>0, 'hour'=>0, 'alias'=>$row['alias']];
@@ -48,12 +48,15 @@ final class SearchSources
         return $documents;
     }
 
-    private function path(mixed $reference): ?string
+    private function path(mixed $reference, string $context): ?string
     {
         if (!is_string($reference) || $reference === '') return null;
         if (strlen($reference) === 16 || Validator::isUuid($reference)) {
             $file = FilesModel::findByUuid($reference);
-            if (!$file) throw new \RuntimeException('Assigned file UUID not found; synchronize the file manager first.');
+            if (!$file) {
+                $uuid = strlen($reference) === 16 ? StringUtil::binToUuid($reference) : $reference;
+                throw new \RuntimeException($context.': Datei-UUID '.$uuid.' fehlt in tl_files. Bitte die Dateizuordnung dieses Datensatzes pruefen; eine Synchronisierung stellt alte UUIDs nicht zwingend wieder her.');
+            }
             return (string)$file->path;
         }
         return $reference;
