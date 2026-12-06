@@ -1,4 +1,4 @@
-# AurigaSearchEngine: Geschichten und Lexikon durchsuchen
+# AurigaSearchEngine: Musik, Geschichten und Lexikon durchsuchen
 
 Die Suche verwendet **Meilisearch**. Volltextsuche, Tippfehlertoleranz und Filter sind sofort nutzbar. Die Anbindung kann später denselben Index für hybride (Volltext + semantische) Suche verwenden. Embeddings werden nicht automatisch eingerichtet oder kostenpflichtig erzeugt.
 
@@ -71,7 +71,7 @@ sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 \
 4. Auf der gewünschten Suchseite ein Contao-Inhaltselement **Modul** anlegen und das neue Modul auswählen. Alternativ `{{insert_module::MODUL-ID}}` verwenden.
 5. Das Standardtemplate `mod_auriga_search` verwenden. Bei einer Anpassung lässt es sich über das Auriga-Templatefeld ersetzen.
 
-Die responsive Suchmaske benötigt kein JavaScript. Sie bietet Inhaltsfilter, eine optionale Abenteuernummer und zehn Treffer pro Seite. Eine Abenteuernummer beschränkt auf Geschichten dieses Abenteuers; Lexikonartikel sind keinem einzelnen Abenteuer zugeordnet. Treffer zeigen Ausschnitt, Kapitel, Stunde und Zeitbereich. Geschichten verlinken auf einen stabilen Abschnittsanker, Lexikonartikel auf ihren bestehenden Alias. Audio wird nicht automatisch gestartet.
+Die responsive Suchmaske benötigt kein JavaScript. Ab Version 1.4.39 bietet sie die Bereiche Alles, Musik und Abenteuer & Lexikon. Übersichten zeigen bis zu drei Treffer je Gruppe; über Alle Treffer anzeigen erscheinen zehn Treffer pro Seite. Eine Abenteuernummer beschränkt ausschließlich Geschichten dieses Abenteuers; Musik und Lexikon bleiben davon unabhängig. Treffer zeigen Ausschnitt, Kapitel, Stunde und Zeitbereich. Geschichten verlinken auf einen stabilen Abschnittsanker, Lexikonartikel auf ihren bestehenden Alias. Audio wird nicht automatisch gestartet.
 
 Vorhandene lokale Überschreibungen des Sendungstemplates behalten ihre Gestaltung. Die Abschnittsanker werden im erzeugten Story-HTML ergänzt; Voraussetzung ist, dass das Template `broadcast.storyhtml` ausgibt.
 
@@ -93,7 +93,7 @@ Indexläufe werden in derselben Contao-Installation durch eine Dateisperre seria
 
 Unlesbare zugewiesene Dateien, fehlende UUIDs oder fehlende Aufnahmeverzeichnisse brechen den Lauf ab, bevor Dokumente gelöscht werden. Eine fehlende einzelne Markdown-Sidecar gilt dagegen als noch nicht transkribierte bzw. entfernte Geschichte. Ein vollständig leerer Bestand darf den Index nur mit explizitem `--allow-empty` leeren. `--dry-run` verändert den Suchindex nicht, benötigt aber die Verbindung zum Dienst für den Vergleich.
 
-Die Suche liefert maximal 1000 Treffer (100 Seiten). Das erste Indexieren kann auf dem NAS dauern. Standardmäßig läuft höchstens ein Meilisearch-Indexierungsthread; Suchanfragen bleiben unabhängig vom Lesen der Archivdateien. Den tatsächlichen Ressourcenbedarf nach dem ersten Aufbau prüfen.
+Die Meilisearch-Suche liefert maximal 1000 Treffer (100 Seiten); Musik wird unabhängig davon in der vorhandenen Datenbank abgefragt. Das erste Indexieren kann auf dem NAS dauern. Standardmäßig läuft höchstens ein Meilisearch-Indexierungsthread; Suchanfragen bleiben unabhängig vom Lesen der Archivdateien. Den tatsächlichen Ressourcenbedarf nach dem ersten Aufbau prüfen.
 
 ## Später: semantische Suche
 
@@ -102,3 +102,36 @@ Meilisearch unterstützt Embedders und hybride Suchanfragen. Zunächst bewusst *
 Für einen späteren Ausbau einen geeigneten Embedder in den Meilisearch-Indexeinstellungen konfigurieren und die Embeddings vollständig aufbauen lassen. Erst danach dessen Namen in `AURIGA_SEARCH_EMBEDDER` setzen. Auriga sendet dann `hybrid` mit `semanticRatio: 0.5`; bei leerem Namen bleibt es bei reiner Volltextsuche. Normale Indexläufe überschreiben keine Embedder-Einstellungen. Konfiguration, Kosten und Qualität eines konkreten Modells sind nicht Bestandteil dieser ersten Ausbaustufe.
 
 Offizielle API-Dokumentation: https://www.meilisearch.com/docs
+
+## Gemeinsame Suche ab Version 1.4.39
+
+Das bestehende Frontendmodul **Auriga-Suche** ist jetzt die gemeinsame Suchoberfläche. Es gibt keinen neuen Modultyp, keine Datenbankmigration und keinen notwendigen Neuaufbau des Suchindex.
+
+### Bestehende DPI-Seite umstellen
+
+1. Auriga aktualisieren, Cache leeren und Assets installieren (Befehle unten).
+2. Unter Themes → Frontend-Module die **Auriga-Suche** bearbeiten. Die öffentlichen Zielseiten **Sendung** und **Lexikon** einstellen. Optional die Zielseite **Song** ergänzen: dann öffnet ein Musiktitel die Songdetails; ohne diese Einstellung öffnet er die zugehörige Sendung.
+3. Auf der bestehenden Seite `/dpi` im Inhaltselement **Modul** das bisherige DPI-Modul durch **Auriga-Suche** ersetzen. Nicht beide Suchmodule gleichzeitig einbinden. Der Seitenalias kann `/dpi` bleiben, der Navigationstitel beispielsweise „Suche“ werden.
+4. Damit bleiben Links nach `/dpi?search=…&field=…` sowie über Contaos Parameterauflösung gelesene alte `/search/…/field/…`-Links nutzbar. Sie öffnen den Musikbereich. Die neue Oberfläche verwendet eigene GET-Parameter und zehn Treffer pro Ergebnisseite; alte `results`-Werte werden nicht übernommen.
+5. Falls die gemeinsame Suche stattdessen auf einer anderen Seite eingebunden wird, die alte DPI-Seite für vorhandene Links zunächst behalten und die Suchzielseite in den übrigen Auriga-Modulen nach Bedarf umstellen. Der bisherige DPI-Modultyp bleibt unverändert verfügbar.
+6. Das mitgelieferte Template `mod_auriga_search` verwenden. Lokale Überschreibungen dieses Templates müssen an die neue Gruppenstruktur angepasst oder entfernt werden. Ein bisheriges `mod_auriga_dpi`-Template ist für die gemeinsame Suche nicht geeignet. Kein zusätzliches CSS im Seitenlayout notwendig; das Modul lädt seine CSS-Datei selbst.
+
+```sh
+cd /volume1/docker/nasbrill
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.39 --with-all-dependencies
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console cache:clear --env=prod
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console assets:install public --env=prod
+```
+
+### Filter und Treffer
+
+- **Alles:** getrennte Vorschauen für Musik, Geschichten und Lexikon. „Alle Treffer anzeigen“ öffnet die jeweilige Gruppe mit eigener Seitennavigation.
+- **Musik:** alle Musikfelder oder gezielt Titel, Interpret, Album, Jahr bzw. Labelcode. Verwendung als Checkboxen: Hintergrundmusik, Wunderwerke, Musicbox von Cayo Coco. Mehrere Häkchen bedeuten ODER; ohne Häkchen werden alle Liedtypen berücksichtigt. Suchbegriff und Verwendungsfilter werden miteinander kombiniert.
+- Ohne Suchbegriff kann eine der Musiksammlungen ausgewählt werden. Ohne Suchbegriff und ohne Verwendungsauswahl wird keine unbeschränkte Musikliste geladen.
+- **Abenteuer & Lexikon:** optional nur Geschichten oder Lexikon sowie Abenteuernummer (nur für Geschichten). Die Abenteuernummer filtert weder Musik noch Lexikonartikel.
+- Ein Musiktreffer entspricht einem gespielten Titel in einer konkreten Sendung. Dasselbe Stück kann daher mehrfach vorkommen; die Verwendungskennzeichnung bezieht sich auf den jeweiligen Sendungsnachweis. Die Werte entsprechen den schon in Auriga verwendeten `songtype`-IDs: 1 Musicbox, 2 Wunderwerk, 3 Hintergrundmusik.
+- Die Filter sind einklappbar; aktive Filter bleiben als entfernbare Beschriftungen sichtbar. Suchzustand und Pagination stehen in der URL und sind unabhängig von der Sitzung. Die Reiter sind Formularbuttons und übernehmen auch noch nicht abgesendete Eingaben.
+- Musik verwendet die bestehende Datenbank, keine zusätzlichen Meilisearch-Dokumente. Die Suche ist eine Teilstringsuche gemäß Datenbank-Kollation, ohne Meilisearch-Tippfehlertoleranz. `%` und `_` werden als normale Zeichen behandelt.
+- Ein Ausfall von Meilisearch betrifft nur Geschichten/Lexikon; die Musiktreffer bleiben verfügbar. Fehler werden pro Ergebnisgruppe angezeigt.
+
+Zum Prüfen: einen bekannten Interpreten suchen; dann Musik → Filter → Musicbox von Cayo Coco ohne Suchbegriff; mehrere Verwendungen kombinieren; Seite 2 und Zurück testen; einen alten DPI-Link öffnen und eine Geschichte über ihren Zeitabschnitt aufrufen.

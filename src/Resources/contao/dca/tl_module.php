@@ -110,4 +110,4 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['aurigaLexiconLayout'] = [
     'sql' => "varchar(16) NOT NULL default 'list'",
 ];
 
-$GLOBALS['TL_DCA']['tl_module']['palettes']['auriga_search'] = '{title_legend},name,headline,type;{redirect_legend},jumpTo_broadcast,jumpTo_lexicon;{template_legend:hide},aurigaTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['auriga_search'] = '{title_legend},name,headline,type;{redirect_legend},jumpTo_broadcast,jumpTo_lexicon,jumpTo_song;{template_legend:hide},aurigaTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';

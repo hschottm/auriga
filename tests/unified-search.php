@@ -1,0 +1,122 @@
+<?php
+/** Isolated module orchestration + real DBAL/Twig/HTTP mocks. No production database. */
+namespace Contao {
+    class Input { public static array $values=[]; public static function get($key) { return self::$values[$key] ?? null; } }
+    class System { public static $container; public static function getContainer() { return self::$container; } }
+    class PageModel {
+        public bool $isPublic=true, $rootIsPublic=true, $protected=false;
+        public static array $pages=[];
+        public function __construct(private string $url) {}
+        public static function findByPk($id) { return self::$pages[$id] ?? null; }
+        public function loadDetails() { return $this; }
+        public function getFrontendUrl($suffix='') { return $this->url.$suffix; }
+    }
+}
+namespace Hschottm\AurigaBundle {
+    class ModulePTW {
+        public $Template;
+        public $jumpTo_broadcast=1, $jumpTo_lexicon=2, $jumpTo_song=3, $id=9;
+        protected function loadLanguageFile($name) { require __DIR__.'/../src/Resources/contao/languages/de/'.$name.'.php'; }
+    }
+}
+namespace {
+require getenv('AURIGA_VENDOR_AUTOLOAD') ?: dirname(__DIR__).'/vendor/autoload.php';
+spl_autoload_register(static function($class) {
+    $prefix='Hschottm\\AurigaBundle\\';
+    if(str_starts_with($class,$prefix)) { $p=__DIR__.'/../src/'.str_replace('\\','/',substr($class,strlen($prefix))).'.php'; if(is_file($p))require_once $p; }
+});
+function check($ok,$message) { if(!$ok)throw new \RuntimeException($message); }
+use Hschottm\AurigaBundle\Search\{MusicSearch,SearchRequest};
+use Hschottm\AurigaBundle\{ModuleSearch,AurigaSearchEngine};
+use Symfony\Component\HttpClient\{MockHttpClient,Response\MockResponse};
+$db=Doctrine\DBAL\DriverManager::getConnection(['driver'=>'pdo_sqlite','memory'=>true]);
+$db->executeStatement('CREATE TABLE tl_adventure (id INTEGER, numbering INTEGER)');
+$db->executeStatement('CREATE TABLE tl_broadcast (id INTEGER, pid INTEGER, date INTEGER, chapter INTEGER, hour INTEGER, routeAlias TEXT)');
+$db->executeStatement('CREATE TABLE tl_broadcast_song (id INTEGER, pid INTEGER, title TEXT, artist TEXT, album TEXT, year INTEGER, labelcode TEXT, songtype INTEGER)');
+$db->executeStatement('CREATE TABLE tl_auriga_lexicon (id INTEGER, alias TEXT, published TEXT)');
+$db->insert('tl_adventure',['id'=>1,'numbering'=>69]);
+$db->insert('tl_broadcast',['id'=>1,'pid'=>1,'date'=>1083448800,'chapter'=>1,'hour'=>2,'routeAlias'=>'']);
+$db->insert('tl_auriga_lexicon',['id'=>1,'alias'=>'rimski','published'=>'1']);
+for($i=1;$i<=25;$i++)$db->insert('tl_broadcast_song',['id'=>$i,'pid'=>1,'title'=>sprintf('Song %02d',$i),'artist'=>'Paul &amp; Rimski','album'=>'Cayo Coco','year'=>2004,'labelcode'=>'LC100','songtype'=>$i%4]);
+$db->insert('tl_broadcast_song',['id'=>26,'pid'=>1,'title'=>'100%_literal!','artist'=>'Other','album'=>'Other','year'=>2005,'labelcode'=>'LC200','songtype'=>0]);
+$music=new MusicSearch($db);
+check($music->search('')['totalHits']===0,'No unfiltered empty database browse');
+check($music->search('','all',['musicbox'])['totalHits']===7,'Empty query collection browse');
+check($music->search('','all',['musicbox','wonder'])['totalHits']===13,'OR usage semantics');
+check($music->search('Rimski','artist',['background'])['totalHits']===6,'Field and usage combine');
+check($music->search('Cayo Coco')['totalHits']===25,'All fields include albums');
+check($music->search('Cayo Coco','title')['totalHits']===0,'Specific field restriction');
+check($music->search('%_')['totalHits']===1,'LIKE wildcards literal');
+check($music->search("' OR 1=1 --")['totalHits']===0,'Query injection treated as value');
+check($music->search('Cayo','title) OR 1=1 --')['totalHits']===25,'Invalid field falls back to safe allowlist');
+$first=$music->search('Song','title');$second=$music->search('Song','title',[],2);
+check(count($first['hits'])===10 && count(array_intersect(array_column($first['hits'],'id'),array_column($second['hits'],'id')))===0,'Stable disjoint pagination');
+check($music->search('Song','title',[],999)['page']===3,'Clamp last music page');
+check($first['hits'][0]['artist']==='Paul & Rimski','Legacy HTML entities decoded once');
+$state=new SearchRequest(['search'=>'Song','field'=>'artist','page'=>'2']);
+check($state->scope==='music' && $state->query==='Song' && $state->page===2,'Legacy DPI state accepted');
+$state=new SearchRequest(['aq'=>'Rimski','as'=>'music','au'=>['musicbox','wonder','invalid',['x']],'af'=>'album','ap'=>2]);
+parse_str(parse_url($state->url('/suche',['ap'=>3]),PHP_URL_QUERY),$roundtrip);
+check((new SearchRequest($roundtrip))->uses===['wonder','musicbox'] && $roundtrip['af']==='album' && $roundtrip['ap']==3,'Pagination preserves filters');
+$bad=new SearchRequest(['aq'=>['x'],'as'=>['x'],'au'=>'x','aa'=>['x'],'ap'=>['x']]);
+check($bad->query==='' && $bad->scope==='all' && !$bad->uses && !$bad->adventure,'Malformed GET arrays rejected');
+$requests=[];$fail=false;
+$client=new MockHttpClient(static function($method,$url,$options)use(&$requests,&$fail){
+    $payload=json_decode($options['body'],true);$requests[]=$payload;
+    if($fail)return new MockResponse('{}',['http_code'=>503]);
+    $kind=in_array('kind = "story"',$payload['filter'],true)?'story':'lexicon';
+    return new MockResponse(json_encode(['totalHits'=>12,'totalPages'=>2,'hits'=>array_fill(0,10,['kind'=>$kind,'recordId'=>1,'title'=>'Rimski','chapter'=>1,'hour'=>2,'time'=>'17:17–19:50','anchor'=>'auriga-story-1-1037','text'=>'Paul trifft Rimski.'])]));
+});
+$c=new Symfony\Component\DependencyInjection\Container();
+$c->set('database_connection',$db);$c->set('logger',new Psr\Log\NullLogger());
+$c->set(AurigaSearchEngine::class,new AurigaSearchEngine($client,'http://fixture','secret','auriga'));
+Contao\System::$container=$c;
+Contao\PageModel::$pages=[1=>new Contao\PageModel('/sendung'),2=>new Contao\PageModel('/lexikon'),3=>new Contao\PageModel('/song')];
+$GLOBALS['objPage']=new class { public $cache=3600,$clientCache=3600; public function getFrontendUrl(){return '/suche';} };
+$run=static function(array $input) {
+    Contao\Input::$values=$input;
+    $module=new ModuleSearch();
+    $module->Template=new class {
+        private array $data=[];
+        public function setData($data){$this->data=$data;}public function getData(){return $this->data;}
+        public function __set($k,$v){$this->data[$k]=$v;}
+    };
+    (new ReflectionMethod($module,'compile'))->invoke($module);
+    return $module->Template->getData();
+};
+$data=$run(['aq'=>'Rimski']);
+check(array_column($data['groups'],'kind')===['music','story','lexicon'],'All search produces separate groups');
+foreach($data['groups'] as $g)check(count($g['results'])===3 && $g['more']!=='','Each group has preview and more link');
+check($data['groups'][0]['results'][0]['url']==='/song/song/1' && str_contains($data['groups'][0]['results'][0]['broadcastUrl'],'/broadcast/6901'),'Song and readable broadcast links');
+check(str_ends_with($data['groups'][1]['results'][0]['url'],'#auriga-story-1-1037'),'Story section anchor');
+$fail=true;$partial=$run(['aq'=>'Rimski']);
+check(count($partial['groups'][0]['results'])===3 && $partial['groups'][1]['error']!=='' && $partial['groups'][2]['error']!=='','Music survives Meilisearch outage');
+$requests=[];$browse=$run(['as'=>'music','au'=>['musicbox']]);
+check(!$requests && $browse['groups'][0]['total']===7 && $browse['searched'],'Empty collection does not contact Meilisearch');
+$fail=false;$requests=[];$filtered=$run(['aq'=>'Rimski','as'=>'text','aa'=>69]);
+check(in_array('adventure = 69',$requests[0]['filter'],true) && !in_array('adventure = 69',$requests[1]['filter'],true),'Adventure filter applies only to stories');
+$detail=$run(['aq'=>'Rimski','as'=>'text','ak'=>'story','ap'=>2]);
+check(count($detail['groups'])===1 && count($detail['groups'][0]['results'])===10 && $detail['groups'][0]['previous']!=='','Full group pagination');
+$legacy=$run(['search'=>'Song','field'=>'title','page'=>2]);
+check($legacy['scope']==='music' && count($legacy['groups'][0]['results'])===10,'Old DPI query works on unified page');
+Contao\PageModel::$pages[2]->protected=true;$partial=$run(['aq'=>'Rimski']);
+check($partial['groups'][2]['error']!=='' && $partial['groups'][0]['error']==='','Protected target fails only its own group');
+Contao\PageModel::$pages[2]->protected=false;
+// Real Twig with strict variables, same fixtures as module output.
+$twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules'),['autoescape'=>'html','strict_variables'=>true]);
+$twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
+$twig->getRuntime(Twig\Runtime\EscaperRuntime::class)->addSafeClass(Contao\CoreBundle\String\HtmlAttributes::class, ['html']);
+foreach([$data,$browse,$detail,$legacy,$run([]),$run(['aq'=>'x']),$run(['aq'=>['invalid']])] as $fixture) {
+    $html=$twig->render('mod_auriga_search.html.twig',$fixture);
+    check(str_contains($html,'role="search"'),'Form always available');
+}
+$html=$twig->render('mod_auriga_search.html.twig',$browse);
+check(str_contains($html,'value="musicbox" checked') && str_contains($html,'Filter (1)') && str_contains($html,'Musicbox von Cayo Coco'),'Visible collection state');
+$fixture=$data;$fixture['groups'][0]['results'][0]['artist']='<script>alert(1)</script>';
+check(!str_contains($twig->render('mod_auriga_search.html.twig',$fixture),'<script>'),'Music fields escaped');
+if($out=getenv('AURIGA_PREVIEW_DIR')) {
+    $css=file_get_contents(__DIR__.'/../src/Resources/public/css/search.css');
+    foreach(['all'=>$data,'music'=>$browse,'empty'=>$run([])] as $name=>$fixture)file_put_contents($out.'/'.$name.'.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:24px;color:#212529}a{color:#0667cb}'.$css.'</style>'.$twig->render('mod_auriga_search.html.twig',$fixture).'</html>');
+}
+echo "OK: music fields/usage OR filters, literal search, pagination, legacy URLs, grouped module results, partial failure, public targets, empty collection browsing, Twig and escaping\n";
+}

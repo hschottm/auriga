@@ -1,6 +1,33 @@
-.auriga-search-form{display:flex;flex-wrap:wrap;align-items:end;gap:1rem;margin-block:1.5rem}
-.auriga-search-form>div:first-child{flex:2 1 18rem}.auriga-search-form>div{flex:1 1 12rem;min-width:0}
-.auriga-search-form label{display:block;margin-bottom:.3rem}.auriga-search-form input,.auriga-search-form select{width:100%;padding:.65rem;border:1px solid #aeb8c2;border-radius:.35rem;background:#fff;color:#212529}
-.auriga-search-form button{padding:.65rem 1.2rem;border:1px solid #0064c8;border-radius:.35rem;background:#0064c8;color:#fff}
-.auriga-search-results{padding:0;list-style:none}.auriga-search-results li{padding-block:1.2rem;border-bottom:1px solid #dce2e8}.auriga-search-results h2{font-size:1.25rem;margin:0 0 .4rem}.auriga-search-meta{font-size:.9rem;color:#55606c}.auriga-search-pagination{display:flex;justify-content:space-between;gap:1rem;margin-block:1rem}
-.auriga-search :focus-visible{outline:3px solid #176ccc;outline-offset:3px}
+.auriga-unified-search{--auriga-blue:#0667cb;--auriga-line:#d8e2ed;--auriga-muted:#526173;max-width:76rem;margin-inline:auto}
+.auriga-unified-search .auriga-search-form{display:block;margin-block:1.5rem 1rem;padding:clamp(1rem,3vw,2rem);background:#f3f7fc;border:1px solid var(--auriga-line);border-radius:1rem}
+.auriga-unified-search label{display:block;margin-bottom:.4rem;font-weight:600}
+.auriga-unified-search .auriga-search-bar{display:flex;gap:.6rem;margin-block:.6rem 1.2rem}
+.auriga-unified-search input[type=search],.auriga-unified-search input[type=number],.auriga-unified-search select{box-sizing:border-box;min-width:0;width:100%;padding:.75rem;border:1px solid #9aabbe;border-radius:.45rem;background:#fff;color:#212529;font:inherit}
+.auriga-unified-search button{padding:.75rem 1.2rem;border:1px solid var(--auriga-blue);border-radius:.45rem;background:var(--auriga-blue);color:#fff;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.auriga-unified-search .auriga-search-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.auriga-unified-search .auriga-search-tabs button{background:#fff;color:#164e85;border-color:var(--auriga-line)}
+.auriga-unified-search .auriga-search-tabs button[aria-pressed=true]{background:var(--auriga-blue);border-color:var(--auriga-blue);color:#fff}
+.auriga-unified-search summary{cursor:pointer;padding:.65rem 0;color:#164e85;font-weight:600;min-height:44px;box-sizing:border-box}
+.auriga-unified-search .auriga-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem;margin-block:1rem}
+.auriga-unified-search fieldset{min-width:0;padding:0;border:0;margin:0}
+.auriga-unified-search legend{font-size:1rem;font-weight:700;float:none;width:auto;margin-bottom:.7rem}
+.auriga-unified-search select{margin-bottom:1rem}
+.auriga-unified-search .auriga-usage-filter{margin-top:.7rem}
+.auriga-unified-search .auriga-usage-filter label{display:flex;align-items:center;gap:.65rem;font-weight:400;min-height:44px;margin:0}
+.auriga-unified-search input[type=checkbox]{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--auriga-blue)}
+.auriga-unified-search .auriga-search-hint,.auriga-unified-search .auriga-search-meta{font-size:.9rem;color:var(--auriga-muted);line-height:1.6}
+.auriga-unified-search .auriga-search-chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin-block:1rem}
+.auriga-unified-search .auriga-search-chips a{display:inline-flex;align-items:center;gap:.7rem;padding:.45rem .8rem;border:1px solid #a9c5e2;border-radius:2rem;color:#164e85;text-decoration:none;background:#eef5ff;min-height:44px;box-sizing:border-box}
+.auriga-unified-search .auriga-search-group{margin-block:2rem}
+.auriga-unified-search .auriga-search-group>h2{display:flex;align-items:center;gap:.75rem;font-size:1.4rem;padding-bottom:.7rem;border-bottom:2px solid var(--auriga-line)}
+.auriga-unified-search .auriga-result-count{font-size:.85rem;color:var(--auriga-muted);background:#edf1f6;padding:.25rem .65rem;border-radius:1rem}
+.auriga-unified-search .auriga-search-results{padding:0;list-style:none;margin:0}
+.auriga-unified-search .auriga-search-results li{padding-block:1rem;border-bottom:1px solid var(--auriga-line);overflow-wrap:anywhere}
+.auriga-unified-search .auriga-search-results h3{font-size:1.2rem;margin:0 0 .4rem}
+.auriga-unified-search .auriga-search-results p{margin-block:.35rem}
+.auriga-unified-search .auriga-music-artist{font-weight:600}
+.auriga-unified-search .auriga-usage-badge{display:inline-block;background:#e8f2ff;color:#164e85;padding:.2rem .6rem;border-radius:.35rem;margin-left:.5rem;font-size:.85rem}
+.auriga-unified-search .auriga-search-more{display:inline-block;padding-block:1rem}
+.auriga-unified-search .auriga-search-pagination{display:flex;justify-content:space-between;gap:1rem;margin-block:1rem}
+.auriga-unified-search :focus-visible{outline:3px solid #176ccc;outline-offset:3px}
+@media(max-width:575px){.auriga-unified-search .auriga-search-bar{flex-direction:column}.auriga-unified-search .auriga-search-tabs button{flex:1 1 auto;padding:.65rem}.auriga-unified-search .auriga-usage-badge{margin-left:0;margin-top:.4rem}}

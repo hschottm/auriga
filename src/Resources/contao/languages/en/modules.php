@@ -16,4 +16,4 @@ $GLOBALS['TL_LANG']['MOD']['broadcasttype'] = array('Broadcast types', 'Create/e
 $GLOBALS['TL_LANG']['MOD']['auriga_lexicon'] = ['Lexicon', 'Manage terms and descriptions.'];
 $GLOBALS['TL_LANG']['FMD']['auriga_lexicon'] = ['Auriga lexicon', 'Lexicon index and entry view with Markdown descriptions.'];
 
-$GLOBALS['TL_LANG']['FMD']['auriga_search'] = ['Auriga search', 'Full-text search in stories and lexicon entries.'];
+$GLOBALS['TL_LANG']['FMD']['auriga_search'] = ['Auriga search', 'Unified search in music, adventure stories and lexicon with music usage filters.'];

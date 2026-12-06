@@ -79,9 +79,13 @@ if ($url=getenv('AURIGA_MEILI_TEST_URL')) {
 // Render the shipped search template with Contao's real attribute object and Twig escaping.
 $twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules'),['autoescape'=>'html','strict_variables'=>true]);
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
+$twig->getRuntime(Twig\Runtime\EscaperRuntime::class)->addSafeClass(Contao\CoreBundle\String\HtmlAttributes::class, ['html']);
 require __DIR__.'/../src/Resources/contao/languages/de/auriga_search.php';
-$data=['searchId'=>'search-1','labels'=>$GLOBALS['TL_LANG']['auriga_search'],'query'=>'"><script>alert(1)</script>', 'kind'=>'story','adventure'=>82,'action'=>'/suche','searched'=>true,'error'=>'','total'=>1,'previous'=>'','next'=>'/suche?aq=Rimski&ap=2',
-    'results'=>[['url'=>'/sendung/broadcast/8201#test','title'=>'<script>title</script>','kind'=>'story','chapter'=>1,'hour'=>2,'time'=>'01:10–03:20','snippet'=>'<img src=x onerror=alert(1)>']]];
+$data=['searchId'=>'search-1','labels'=>$GLOBALS['TL_LANG']['auriga_search'],'query'=>'"><script>alert(1)</script>', 'scope'=>'text','kind'=>'story','field'=>'all','uses'=>[],'chips'=>[],
+    'fields'=>Hschottm\AurigaBundle\Search\MusicSearch::FIELDS,'usages'=>array_keys(Hschottm\AurigaBundle\Search\MusicSearch::TYPES),
+    'adventure'=>82,'action'=>'/suche','searched'=>true,'error'=>'',
+    'groups'=>[['kind'=>'story','title'=>'Geschichten','total'=>1,'error'=>'','more'=>'','previous'=>'','next'=>'/suche?aq=Rimski&ap=2',
+    'results'=>[['url'=>'/sendung/broadcast/8201#test','title'=>'<script>title</script>','kind'=>'story','chapter'=>1,'hour'=>2,'time'=>'01:10–03:20','snippet'=>'<img src=x onerror=alert(1)>']]]]];
 $html=$twig->render('mod_auriga_search.html.twig',$data);
 check(!str_contains($html,'<script>') && !str_contains($html,'<img') && str_contains($html,'&lt;script&gt;'),'Escaped results and form');
 check(str_contains($html,'role="search"') && str_contains($html,'rel="next"') && str_contains($html,'01:10–03:20'),'Accessible form, pagination, times');

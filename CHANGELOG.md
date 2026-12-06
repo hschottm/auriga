@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.39 — 2026-12-06
+
+- Combine music, adventure stories and lexicon in Auriga-Suche with grouped previews, dedicated result pages and responsive, accessible filters.
+- Search music directly in the existing database by title, artist, album, year or label code; support OR-combined background music, Wunderwerke and Musicbox usage filters, including browsing without a query. Preserve broadcast-specific usage and readable broadcast links.
+- Keep legacy DPI modules/URLs working; accept their search/field parameters on the unified page. Add an optional song target page and isolate search-group failures so music remains usable without Meilisearch.
+- Test real database queries, state/pagination, module orchestration, partial failures and escaped Twig rendering; visually check desktop and mobile layouts. No schema migration or reindex required.
+
 ## 1.4.38 — 2026-12-06
 
 - Identify the broadcast/adventure/chapter/hour or lexicon entry and missing UUID when search indexing encounters a stale file assignment. Avoid suggesting that synchronization necessarily repairs old UUID references.

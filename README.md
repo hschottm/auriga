@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.38 --with-all-dependencies
+composer require hschottm/auriga:1.4.39 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -716,3 +716,5 @@ with an optional per-adventure file override. See
 `AurigaSearchEngine` bindet Meilisearch für eine gemeinsame Volltextsuche mit Tippfehlertoleranz, Filtern und zeitmarkierten Treffern an. `auriga:search:index` aktualisiert den Index unabhängig von Seitenaufrufen. Das Frontendmodul **Auriga-Suche** lässt sich über ein normales Contao-Modul-Inhaltselement einbinden. Eine spätere hybride Suche ist vorbereitet, wird jedoch nicht automatisch aktiviert.
 
 [Installation, NAS-Befehle, Indexierungsumfang und Einrichtung](examples/search-meilisearch.md).
+
+Die **Auriga-Suche** vereint ab Version 1.4.39 Musik, Geschichten und Lexikon. Musikfilter für Hintergrundmusik, Wunderwerke und Musicbox von Cayo Coco unterstützen auch das Stöbern ohne Suchbegriff. Einrichtung und Umstellung der bisherigen DPI-Seite: [Gemeinsame Suche](examples/search-meilisearch.md#gemeinsame-suche-ab-version-1439).

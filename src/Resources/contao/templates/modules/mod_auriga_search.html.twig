@@ -1,30 +1,79 @@
 {% block content %}
-<div{{ attrs(cssID|default).addClass([class|default, 'auriga-search', 'block']).addStyle(style|default) }}>
+<div{{ attrs(cssID|default).addClass([class|default, 'auriga-unified-search', 'block']).addStyle(style|default) }}>
   {% if headline|default %}<{{ hl }}>{{ headline }}</{{ hl }}>{% endif %}
   {% block search_form %}
   <form method="get" action="{{ action }}" role="search" class="auriga-search-form">
-    <div><label for="{{ searchId }}-q">{{ labels.query }}</label><input id="{{ searchId }}-q" name="aq" type="search" value="{{ query }}" minlength="2" maxlength="200" required></div>
-    <div><label for="{{ searchId }}-kind">{{ labels.scope }}</label><select id="{{ searchId }}-kind" name="ak"><option value="">{{ labels.all }}</option><option value="story"{% if kind == 'story' %} selected{% endif %}>{{ labels.story }}</option><option value="lexicon"{% if kind == 'lexicon' %} selected{% endif %}>{{ labels.lexicon }}</option></select></div>
-    <div><label for="{{ searchId }}-adventure">{{ labels.adventure }}</label><input id="{{ searchId }}-adventure" name="aa" type="number" min="1" max="9999" value="{{ adventure ?: '' }}"></div>
-    <button type="submit">{{ labels.submit }}</button>
+    <label for="{{ searchId }}-q">{{ labels.query }}</label>
+    <div class="auriga-search-bar">
+      <input id="{{ searchId }}-q" name="aq" type="search" value="{{ query }}" maxlength="200" placeholder="{{ labels.placeholder }}">
+      <button type="submit" name="as" value="{{ scope }}">{{ labels.submit }}</button>
+    </div>
+    <div class="auriga-search-tabs" role="group" aria-label="{{ labels.scope }}">
+      {% for value, label in {'all': labels.all, 'music': labels.music, 'text': labels.text} %}
+      <button type="submit" name="as" value="{{ value }}" aria-pressed="{{ scope == value ? 'true' : 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <details class="auriga-search-filters">
+      <summary>{{ labels.filters }}{% if chips %} ({{ chips|length }}){% endif %}</summary>
+      <div class="auriga-filter-grid">
+      {% if scope != 'text' %}
+        <fieldset><legend>{{ labels.music }}</legend>
+          <label for="{{ searchId }}-field">{{ labels.field }}</label>
+          <select id="{{ searchId }}-field" name="af">{% for value in fields %}<option value="{{ value }}"{% if field == value %} selected{% endif %}>{{ value == 'all' ? labels.allFields : labels[value] }}</option>{% endfor %}</select>
+          <fieldset class="auriga-usage-filter"><legend>{{ labels.usage }}</legend>
+            {% for value in usages %}<label><input type="checkbox" name="au[]" value="{{ value }}"{% if value in uses %} checked{% endif %}> {{ labels[value] }}</label>{% endfor %}
+          </fieldset>
+          <p class="auriga-search-hint">{{ labels.usageHint }}</p>
+        </fieldset>
+      {% else %}
+        <input type="hidden" name="af" value="{{ field }}">{% for value in uses %}<input type="hidden" name="au[]" value="{{ value }}">{% endfor %}
+      {% endif %}
+      {% if scope != 'music' %}
+        <fieldset><legend>{{ labels.text }}</legend>
+          <label for="{{ searchId }}-kind">{{ labels.scope }}</label>
+          <select id="{{ searchId }}-kind" name="ak"><option value="">{{ labels.text }}</option><option value="story"{% if kind == 'story' %} selected{% endif %}>{{ labels.story }}</option><option value="lexicon"{% if kind == 'lexicon' %} selected{% endif %}>{{ labels.lexicon }}</option></select>
+          <label for="{{ searchId }}-adventure">{{ labels.adventure }}</label>
+          <input id="{{ searchId }}-adventure" name="aa" type="number" min="1" max="9999" value="{{ adventure ?: '' }}">
+          <p class="auriga-search-hint">{{ labels.adventureHint }}</p>
+        </fieldset>
+      {% else %}
+        <input type="hidden" name="ak" value="{{ kind }}"><input type="hidden" name="aa" value="{{ adventure ?: '' }}">
+      {% endif %}
+      </div>
+      <button type="submit" name="as" value="{{ scope }}">{{ labels.apply }}</button>
+    </details>
   </form>
+  {% if chips %}<ul class="auriga-search-chips" aria-label="{{ labels.activeFilters }}">{% for chip in chips %}<li><a href="{{ chip.url }}" aria-label="{{ labels.remove }}: {{ chip.label }}">{{ chip.label }} <span aria-hidden="true">×</span></a></li>{% endfor %}</ul>{% endif %}
   {% endblock %}
   {% block search_results %}
   {% if error %}<p role="alert">{{ error }}</p>
   {% elseif searched %}
-    <p role="status">{{ total }} {{ labels.results }}</p>
-    {% if results is empty %}<p>{{ labels.empty }}</p>{% endif %}
-    <ol class="auriga-search-results">
-      {% for result in results %}
-      <li><article>
-        <h2><a href="{{ result.url }}">{{ result.title }}</a></h2>
-        <p class="auriga-search-meta">{% if result.kind == 'story' %}{{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }} · {{ result.time }}{% else %}{{ labels.lexicon }}{% endif %}</p>
-        <p>{{ result.snippet }}</p>
-      </article></li>
+    {% for group in groups %}
+    <section class="auriga-search-group" aria-labelledby="{{ searchId }}-{{ group.kind }}">
+      <h2 id="{{ searchId }}-{{ group.kind }}">{{ group.title }}{% if not group.error %} <span class="auriga-result-count">{{ group.total }}</span>{% endif %}</h2>
+      {% if group.error %}<p role="alert">{{ group.error }}</p>{% else %}
+      {% if group.results is empty %}<p>{{ labels.empty }}</p>{% endif %}
+      <ol class="auriga-search-results">
+      {% for result in group.results %}
+        <li><article>
+          <h3><a href="{{ result.url }}">{{ result.title }}</a></h3>
+          {% if group.kind == 'music' %}
+            <p class="auriga-music-artist">{{ result.artist }}</p>
+            <p class="auriga-search-meta">{{ result.album }}{% if result.year %} · {{ result.year }}{% endif %}{% if result.labelcode %} · {{ result.labelcode }}{% endif %}</p>
+            <p class="auriga-search-meta"><a href="{{ result.broadcastUrl }}">{{ labels.adventureShort }} {{ result.adventure }} · {{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }}</a>{% if result.usage %} <span class="auriga-usage-badge">{{ labels[result.usage] }}</span>{% endif %}</p>
+          {% else %}
+            {% if group.kind == 'story' %}<p class="auriga-search-meta">{{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }} · {{ result.time }}</p>{% endif %}
+            <p>{{ result.snippet }}</p>
+          {% endif %}
+        </article></li>
       {% endfor %}
-    </ol>
-    {% if previous or next %}<nav class="auriga-search-pagination" aria-label="{{ labels.pagination }}">{% if previous %}<a rel="prev" href="{{ previous }}">{{ labels.previous }}</a>{% endif %}{% if next %}<a rel="next" href="{{ next }}">{{ labels.next }}</a>{% endif %}</nav>{% endif %}
-  {% endif %}
+      </ol>
+      {% if group.more %}<a class="auriga-search-more" href="{{ group.more }}">{{ labels.more }}: {{ group.title }} →</a>{% endif %}
+      {% if group.previous or group.next %}<nav class="auriga-search-pagination" aria-label="{{ group.title }}: {{ labels.pagination }}">{% if group.previous %}<a rel="prev" href="{{ group.previous }}">← {{ labels.previous }}</a>{% endif %}{% if group.next %}<a rel="next" href="{{ group.next }}">{{ labels.next }} →</a>{% endif %}</nav>{% endif %}
+      {% endif %}
+    </section>
+    {% endfor %}
+  {% else %}<p class="auriga-search-hint">{{ labels.startHint }}</p>{% endif %}
   {% endblock %}
 </div>
 {% endblock %}

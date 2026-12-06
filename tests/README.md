@@ -76,3 +76,7 @@ key `auriga-disposable-test-key-only` and set `AURIGA_MEILI_TEST_URL` to its URL
 The script creates and deletes a unique `auriga_test_*` index. It checks indexing,
 idempotency, typo tolerance, filtering, updates and removal against the actual API.
 Do not use a production search instance. Tested with Meilisearch 1.59.0.
+
+### Unified search
+
+`AURIGA_VENDOR_AUTOLOAD=/path/to/vendor/autoload.php php tests/unified-search.php` tests MusicSearch against an isolated SQLite database and ModuleSearch with Contao-boundary fixtures, actual DBAL, HTTP mocks and Twig. Covers usage OR filters, field restrictions, wildcard escaping, empty collection browsing, legacy DPI parameters, pagination, route links, independent group failures and public target checks. `tests/search-engine.php` also renders the new template against actual Contao attribute handling.
