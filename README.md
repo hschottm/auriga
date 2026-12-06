@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.36 --with-all-dependencies
+composer require hschottm/auriga:1.4.37 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -710,3 +710,9 @@ header. Both retain their previous layout when no artwork exists. Images can be
 resolved automatically as `ptw/NNN/ptw_NNN.webp` below the module's archive root,
 with an optional per-adventure file override. See
 [setup, responsive behavior and image conventions](examples/adventure-illustrations.md).
+
+## Suche in Geschichten und Lexikon
+
+`AurigaSearchEngine` bindet Meilisearch für eine gemeinsame Volltextsuche mit Tippfehlertoleranz, Filtern und zeitmarkierten Treffern an. `auriga:search:index` aktualisiert den Index unabhängig von Seitenaufrufen. Das Frontendmodul **Auriga-Suche** lässt sich über ein normales Contao-Modul-Inhaltselement einbinden. Eine spätere hybride Suche ist vorbereitet, wird jedoch nicht automatisch aktiviert.
+
+[Installation, NAS-Befehle, Indexierungsumfang und Einrichtung](examples/search-meilisearch.md).

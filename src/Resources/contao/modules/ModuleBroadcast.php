@@ -119,9 +119,10 @@ class ModuleBroadcast extends ModulePTW
                 $transcriptPaths[] = $reference;
             }
             $storyHtmlParts = [];
+            $storyBroadcastId = (int) $objBroadcast->id;
             $storyContent = StoryTranscript::load(self::projectDir(), self::filesRoot(), $transcriptPaths,
-                static function (string $text, string $path) use (&$storyHtmlParts, $markdownLinks): void {
-                    $storyHtmlParts[] = StoryMarkdown::render($text, static fn (string $url) => $markdownLinks->resolve($url, $path));
+                static function (string $text, string $path) use (&$storyHtmlParts, $markdownLinks, $storyBroadcastId): void {
+                    $storyHtmlParts[] = StoryMarkdown::withStoryAnchors(StoryMarkdown::render($text, static fn (string $url) => $markdownLinks->resolve($url, $path)), $storyBroadcastId, $storyBroadcastId.'|'.$path);
                 });
             $storyHtml = $storyContent !== null ? implode("\n", $storyHtmlParts) : StoryMarkdown::render((string) ($objBroadcast->storycontent ?? ''));
             $storyContent ??= (string) ($objBroadcast->storycontent ?? '');

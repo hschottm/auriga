@@ -1,0 +1,104 @@
+# AurigaSearchEngine: Geschichten und Lexikon durchsuchen
+
+Die Suche verwendet **Meilisearch**. Volltextsuche, Tippfehlertoleranz und Filter sind sofort nutzbar. Die Anbindung kann später denselben Index für hybride (Volltext + semantische) Suche verwenden. Embeddings werden nicht automatisch eingerichtet oder kostenpflichtig erzeugt.
+
+Auriga verwendet den bereits vorhandenen Composer-Baustein `symfony/http-client` für die Meilisearch-API; kein zusätzlicher PHP-SDK und keine SQLite-Erweiterung sind erforderlich. Getestet mit PHP 8.3 und Meilisearch 1.59.0.
+
+## Docker-Dienst auf dem NAS
+
+Diesen Service zur bestehenden Compose-Datei hinzufügen. Er muss im **gleichen internen Docker-Netzwerk wie der Webcontainer** liegen. Verwendet der Webservice ein explizites Netzwerk, dieses auch hier unter `networks` eintragen. Kein Port muss nach außen veröffentlicht werden.
+
+```yaml
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.59.0
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?Bitte in der Compose-env setzen}
+      MEILI_NO_ANALYTICS: 'true'
+      MEILI_MAX_INDEXING_MEMORY: '256 MiB'
+      MEILI_MAX_INDEXING_THREADS: '1'
+    volumes:
+      - ./meilisearch-data:/meili_data
+```
+
+In der `.env` neben der Compose-Datei `MEILI_MASTER_KEY` auf einen langen zufälligen Wert setzen (z. B. Ausgabe von `openssl rand -hex 32`). Das Speicherbudget begrenzt die Indexierungsarbeit, nicht den gesamten Containerverbrauch. Den Datenordner auf dem lokalen NAS-Dateisystem ablegen, nicht auf einem SMB/NFS-Mount. Die Version bewusst festhalten; vor späteren Meilisearch-Upgrades dessen Migrationshinweise beachten.
+
+```sh
+cd /volume1/docker/nasbrill
+sudo docker compose up -d meilisearch
+```
+
+Meilisearch erzeugt mit dem Master-Key Standard-API-Schlüssel. Einmalig abrufen:
+
+```sh
+sudo docker compose exec meilisearch sh -c 'wget -qO- --header="Authorization: Bearer $MEILI_MASTER_KEY" http://127.0.0.1:7700/keys'
+```
+
+Die Werte `key` der **Default Search API Key** und **Default Admin API Key** in die Contao-`.env.local` übernehmen. Der Master-Key bleibt beim Suchdienst. Bei mehreren Anwendungen auf demselben Dienst besser eigene Schlüssel anlegen und auf den Index `auriga` beschränken. Die Admin-Berechtigung wird ausschließlich vom Konsolenbefehl verwendet.
+
+```dotenv
+AURIGA_SEARCH_URL=http://meilisearch:7700
+AURIGA_SEARCH_INDEX=auriga
+AURIGA_SEARCH_KEY=HIER_DEN_SEARCH_KEY_EINTRAGEN
+AURIGA_SEARCH_ADMIN_KEY=HIER_DEN_ADMIN_KEY_EINTRAGEN
+AURIGA_SEARCH_EMBEDDER=
+```
+
+Diese Symfony-Variablen gehören in die Contao-Installation oder die Umgebung des Webcontainers. Sie sind unabhängig von der Compose-`.env`. Keine Schlüssel in Templates oder JavaScript eintragen.
+
+Nach Installation der Auriga-Version mit diesem Feature:
+
+```sh
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 \
+  php vendor/bin/contao-console cache:clear --env=prod
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 \
+  php vendor/bin/contao-console assets:install public --env=prod
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 \
+  php vendor/bin/contao-console auriga:search:index --dry-run --env=prod
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 \
+  php vendor/bin/contao-console auriga:search:index --env=prod
+```
+
+`assets:install` ggf. an den abweichenden öffentlichen Ordner der Installation anpassen. Es gibt keine neuen Datenbankfelder; das neue Frontendmodul verwendet die vorhandenen Zielseiten- und Templatefelder.
+
+## Frontendmodul und Inhaltselement
+
+1. Unter **Themes → Frontend-Module** ein Modul vom Typ **Auriga-Suche** anlegen.
+2. Zielseite für Sendungen wählen (z. B. `/sendung`).
+3. Zielseite für das Lexikon wählen (z. B. `/lexikon`). Beide müssen veröffentlicht und öffentlich sein; geschützte Zielseiten werden in dieser ersten Ausbaustufe nicht durchsucht.
+4. Auf der gewünschten Suchseite ein Contao-Inhaltselement **Modul** anlegen und das neue Modul auswählen. Alternativ `{{insert_module::MODUL-ID}}` verwenden.
+5. Das Standardtemplate `mod_auriga_search` verwenden. Bei einer Anpassung lässt es sich über das Auriga-Templatefeld ersetzen.
+
+Die responsive Suchmaske benötigt kein JavaScript. Sie bietet Inhaltsfilter, eine optionale Abenteuernummer und zehn Treffer pro Seite. Eine Abenteuernummer beschränkt auf Geschichten dieses Abenteuers; Lexikonartikel sind keinem einzelnen Abenteuer zugeordnet. Treffer zeigen Ausschnitt, Kapitel, Stunde und Zeitbereich. Geschichten verlinken auf einen stabilen Abschnittsanker, Lexikonartikel auf ihren bestehenden Alias. Audio wird nicht automatisch gestartet.
+
+Vorhandene lokale Überschreibungen des Sendungstemplates behalten ihre Gestaltung. Die Abschnittsanker werden im erzeugten Story-HTML ergänzt; Voraussetzung ist, dass das Template `broadcast.storyhtml` ausgibt.
+
+## Was wird indexiert?
+
+- Ausschließlich Markdown-Sidecars der in `tl_broadcast.files` oder `tl_broadcast_file` zugewiesenen MP3-Dateien. UUIDs und alte Dateipfade werden aufgelöst. Dieselbe Datei wird innerhalb einer Sendungsstunde nur einmal eingelesen.
+- Die Auswahl der Textabschnitte entspricht der Sendungsseite: mit Zeitmarken versehene Abenteuer/Geschichte/Erzählung/Rückblick sowie unbeschriftete Zeitabschnitte. Titel, Transkriptionshinweise, Songs und Abspann werden nicht als Geschichte indexiert. Als `Zusammenfassung` bezeichnete Abschnitte werden wie bisher auf der Sendungsseite ausgelassen.
+- Veröffentlichte Lexikoneinträge mit gültigem Alias und ihrer zugewiesenen Markdown-Datei. Einträge ohne Datei verwenden übergangsweise das vorhandene Beschreibungsfeld. Quellenverzeichnisse werden nicht als Artikeltext indexiert.
+- Nicht zugewiesene Markdown-Dateien im Archiv erscheinen nicht automatisch als Suchtreffer. Sie benötigen zuerst einen passenden Auriga-Datensatz bzw. eine Aufnahmezuordnung, damit der Treffer eine funktionierende Zielseite besitzt.
+- Der alte Datenbanktext `tl_broadcast.storycontent` wird nicht zusätzlich indexiert; diese Suche ist auf die Markdown-Transkripte ausgerichtet.
+
+Die MP3-Inhalte werden nicht gelesen. Es gibt keinen Seiten-Crawler und keinen rekursiven Archivscan.
+
+## Aktualisieren und Betrieb
+
+Nach Änderungen an Markdown oder Zuordnungen denselben Indexierungsbefehl ausführen, optional als NAS-Aufgabe, z. B. einmal nachts. Er liest die relevanten Texte und Metadaten, vergleicht Dokumenthashes mit Meilisearch und überträgt nur geänderte Abschnitte. Nicht mehr vorhandene Abschnitte bzw. unveröffentlichte/gelöschte Datensätze werden nach erfolgreichen Updates entfernt. Ein gewöhnlicher Seitenaufruf indexiert nichts.
+
+Indexläufe werden in derselben Contao-Installation durch eine Dateisperre serialisiert. Nur eine Installation sollte einen bestimmten Meilisearch-Index verwalten. Alle Meilisearch-Schreibaufträge werden auf ihren tatsächlichen Abschluss geprüft; ein fehlgeschlagener Auftrag ergibt einen Fehlerstatus, keinen Erfolg. Nach einem Teilfehler kann der Lauf wiederholt werden; der Abgleich liest den tatsächlichen Backendstand.
+
+Unlesbare zugewiesene Dateien, fehlende UUIDs oder fehlende Aufnahmeverzeichnisse brechen den Lauf ab, bevor Dokumente gelöscht werden. Eine fehlende einzelne Markdown-Sidecar gilt dagegen als noch nicht transkribierte bzw. entfernte Geschichte. Ein vollständig leerer Bestand darf den Index nur mit explizitem `--allow-empty` leeren. `--dry-run` verändert den Suchindex nicht, benötigt aber die Verbindung zum Dienst für den Vergleich.
+
+Die Suche liefert maximal 1000 Treffer (100 Seiten). Das erste Indexieren kann auf dem NAS dauern. Standardmäßig läuft höchstens ein Meilisearch-Indexierungsthread; Suchanfragen bleiben unabhängig vom Lesen der Archivdateien. Den tatsächlichen Ressourcenbedarf nach dem ersten Aufbau prüfen.
+
+## Später: semantische Suche
+
+Meilisearch unterstützt Embedders und hybride Suchanfragen. Zunächst bewusst **keinen Embedder konfigurieren**: Das kann Modellbetrieb oder API-Kosten und die Übertragung der Texte an einen Anbieter bedeuten.
+
+Für einen späteren Ausbau einen geeigneten Embedder in den Meilisearch-Indexeinstellungen konfigurieren und die Embeddings vollständig aufbauen lassen. Erst danach dessen Namen in `AURIGA_SEARCH_EMBEDDER` setzen. Auriga sendet dann `hybrid` mit `semanticRatio: 0.5`; bei leerem Namen bleibt es bei reiner Volltextsuche. Normale Indexläufe überschreiben keine Embedder-Einstellungen. Konfiguration, Kosten und Qualität eines konkreten Modells sind nicht Bestandteil dieser ersten Ausbaustufe.
+
+Offizielle API-Dokumentation: https://www.meilisearch.com/docs

@@ -1,0 +1,30 @@
+{% block content %}
+<div{{ attrs(cssID|default).addClass([class|default, 'auriga-search', 'block']).addStyle(style|default) }}>
+  {% if headline|default %}<{{ hl }}>{{ headline }}</{{ hl }}>{% endif %}
+  {% block search_form %}
+  <form method="get" action="{{ action }}" role="search" class="auriga-search-form">
+    <div><label for="{{ searchId }}-q">{{ labels.query }}</label><input id="{{ searchId }}-q" name="aq" type="search" value="{{ query }}" minlength="2" maxlength="200" required></div>
+    <div><label for="{{ searchId }}-kind">{{ labels.scope }}</label><select id="{{ searchId }}-kind" name="ak"><option value="">{{ labels.all }}</option><option value="story"{% if kind == 'story' %} selected{% endif %}>{{ labels.story }}</option><option value="lexicon"{% if kind == 'lexicon' %} selected{% endif %}>{{ labels.lexicon }}</option></select></div>
+    <div><label for="{{ searchId }}-adventure">{{ labels.adventure }}</label><input id="{{ searchId }}-adventure" name="aa" type="number" min="1" max="9999" value="{{ adventure ?: '' }}"></div>
+    <button type="submit">{{ labels.submit }}</button>
+  </form>
+  {% endblock %}
+  {% block search_results %}
+  {% if error %}<p role="alert">{{ error }}</p>
+  {% elseif searched %}
+    <p role="status">{{ total }} {{ labels.results }}</p>
+    {% if results is empty %}<p>{{ labels.empty }}</p>{% endif %}
+    <ol class="auriga-search-results">
+      {% for result in results %}
+      <li><article>
+        <h2><a href="{{ result.url }}">{{ result.title }}</a></h2>
+        <p class="auriga-search-meta">{% if result.kind == 'story' %}{{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }} · {{ result.time }}{% else %}{{ labels.lexicon }}{% endif %}</p>
+        <p>{{ result.snippet }}</p>
+      </article></li>
+      {% endfor %}
+    </ol>
+    {% if previous or next %}<nav class="auriga-search-pagination" aria-label="{{ labels.pagination }}">{% if previous %}<a rel="prev" href="{{ previous }}">{{ labels.previous }}</a>{% endif %}{% if next %}<a rel="next" href="{{ next }}">{{ labels.next }}</a>{% endif %}</nav>{% endif %}
+  {% endif %}
+  {% endblock %}
+</div>
+{% endblock %}

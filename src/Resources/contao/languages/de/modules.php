@@ -15,3 +15,5 @@ $GLOBALS['TL_LANG']['MOD']['broadcasttype'] = array('Sendungstypen', 'Erzeuge/Be
 
 $GLOBALS['TL_LANG']['MOD']['auriga_lexicon'] = ['Lexikon', 'Begriffe und Beschreibungen pflegen.'];
 $GLOBALS['TL_LANG']['FMD']['auriga_lexicon'] = ['Auriga-Lexikon', 'Lexikonübersicht und Detailansicht mit Markdown-Beschreibungen.'];
+
+$GLOBALS['TL_LANG']['FMD']['auriga_search'] = ['Auriga-Suche', 'Volltextsuche in Geschichten und Lexikoneinträgen.'];

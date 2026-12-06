@@ -36,4 +36,14 @@ final class StoryMarkdown
         });
         return (new MarkdownConverter($environment))->convert($text)->getContent();
     }
+    /** Additional stable section anchors; existing Markdown permalink IDs remain intact. */
+    public static function withStoryAnchors(string $html, int $broadcastId, string $sourceKey = ''): string
+    {
+        return preg_replace_callback('~(<h[1-6]\b[^>]*>)(.*?)(</h[1-6]>)~su', static function (array $match) use ($broadcastId, $sourceKey): string {
+            $text = trim(strip_tags($match[2]));
+            if (!preg_match('/^(\d{2,}):([0-5]\d)(?::([0-5]\d))?/', $text, $time)) return $match[0];
+            $seconds = isset($time[3]) ? (int)$time[1]*3600+(int)$time[2]*60+(int)$time[3] : (int)$time[1]*60+(int)$time[2];
+            return $match[1].'<span id="auriga-story-'.$broadcastId.'-'.($sourceKey !== '' ? substr(hash('sha256',$sourceKey),0,12).'-' : '').$seconds.'"></span>'.$match[2].$match[3];
+        }, $html) ?? $html;
+    }
 }

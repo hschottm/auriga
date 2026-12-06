@@ -62,3 +62,17 @@ links, heading anchors and sidecar source context. No application database is us
 `AURIGA_VENDOR_AUTOLOAD=/path/to/vendor/autoload.php php tests/special-broadcast-aliases.php` checks the special-alias migration and allocator against an in-memory SQLite database.
 
 `node tests/lexicon-cloud.cjs` (Playwright and Chrome required) exercises the actual bundled library, safe text, links, pause/list controls, responsive sizing, reduced motion and missing-library fallback.
+
+### Story and lexicon search
+
+`AURIGA_VENDOR_AUTOLOAD=/path/to/vendor/autoload.php php tests/search-engine.php`
+checks the actual Markdown extractor, source selection in temporary files and an
+in-memory DBAL database, stable hashes, missing-mount protection, filters, task
+failures, optional hybrid parameters, real Twig escaping and section anchors.
+No application database is modified.
+
+For an additional live test, start a disposable Meilisearch instance with master
+key `auriga-disposable-test-key-only` and set `AURIGA_MEILI_TEST_URL` to its URL.
+The script creates and deletes a unique `auriga_test_*` index. It checks indexing,
+idempotency, typo tolerance, filtering, updates and removal against the actual API.
+Do not use a production search instance. Tested with Meilisearch 1.59.0.

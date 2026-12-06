@@ -71,3 +71,5 @@ $GLOBALS['TL_CTE']['files']['mediafile_browser'] = \Hschottm\AurigaBundle\Conten
 
 $GLOBALS['BE_MOD']['auriga']['auriga_lexicon'] = ['tables' => ['tl_auriga_lexicon']];
 $GLOBALS['FE_MOD']['auriga']['auriga_lexicon'] = \Hschottm\AurigaBundle\ModuleLexicon::class;
+
+$GLOBALS['FE_MOD']['auriga']['auriga_search'] = \Hschottm\AurigaBundle\ModuleSearch::class;

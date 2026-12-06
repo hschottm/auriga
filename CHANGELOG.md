@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.37 — 2026-12-06
+
+- Add Meilisearch-backed AurigaSearchEngine and an explicit, incremental story/lexicon index command with dry-run, task verification and missing-source protection.
+- Add the Auriga search frontend module with responsive form, filters, pagination, escaped snippets and stable story-section links.
+- Prepare opt-in hybrid search without configuring an embedding provider; document the NAS service and Contao setup.
+
 ## 1.4.36 — 2026-12-04
 
 - Fix broadcast saves by registering the special-alias callback as a public service with its database dependency; use the injected connection in the callback.

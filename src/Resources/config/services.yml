@@ -1,3 +1,10 @@
+parameters:
+    env(AURIGA_SEARCH_URL): 'http://meilisearch:7700'
+    env(AURIGA_SEARCH_KEY): ''
+    env(AURIGA_SEARCH_ADMIN_KEY): ''
+    env(AURIGA_SEARCH_INDEX): 'auriga'
+    env(AURIGA_SEARCH_EMBEDDER): ''
+
 services:
     Hschottm\AurigaBundle\SpecialBroadcastAliases:
         public: true
@@ -16,3 +23,31 @@ services:
         arguments:
             $db: '@database_connection'
         tags: ['contao.migration']
+
+    Hschottm\AurigaBundle\AurigaSearchEngine:
+        public: true
+        arguments:
+            $http: '@http_client'
+            $url: '%env(AURIGA_SEARCH_URL)%'
+            $key: '%env(AURIGA_SEARCH_KEY)%'
+            $index: '%env(AURIGA_SEARCH_INDEX)%'
+            $embedder: '%env(AURIGA_SEARCH_EMBEDDER)%'
+    auriga.search.indexer:
+        class: Hschottm\AurigaBundle\AurigaSearchEngine
+        arguments:
+            $http: '@http_client'
+            $url: '%env(AURIGA_SEARCH_URL)%'
+            $key: '%env(AURIGA_SEARCH_ADMIN_KEY)%'
+            $index: '%env(AURIGA_SEARCH_INDEX)%'
+    Hschottm\AurigaBundle\Search\SearchSources:
+        arguments:
+            $db: '@database_connection'
+            $projectDir: '%kernel.project_dir%'
+            $uploadPath: '%contao.upload_path%'
+    Hschottm\AurigaBundle\Command\IndexSearchCommand:
+        arguments:
+            $framework: '@contao.framework'
+            $sources: '@Hschottm\AurigaBundle\Search\SearchSources'
+            $engine: '@auriga.search.indexer'
+            $projectDir: '%kernel.project_dir%'
+        tags: ['console.command']
