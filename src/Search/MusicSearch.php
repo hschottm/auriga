@@ -41,7 +41,7 @@ final class MusicSearch
         $total = (int) $this->db->fetchOne('SELECT COUNT(*)'.$from, $parameters);
         $pages = max(1, (int) ceil($total / $perPage));
         $page = max(1, min($pages, $page));
-        $hits = $this->db->fetchAllAssociative('SELECT s.id, s.title, s.artist, s.album, s.year, s.labelcode, s.songtype, b.`date`, b.chapter, b.hour, a.numbering AS adventure'.$from.' ORDER BY s.artist ASC, b.`date` DESC, s.id ASC LIMIT '.$perPage.' OFFSET '.(($page-1)*$perPage), $parameters);
+        $hits = $this->db->fetchAllAssociative('SELECT s.genres, (SELECT MAX(c.cover) FROM tl_song_cover c WHERE c.song=s.id) AS cover, s.id, s.title, s.artist, s.album, s.year, s.labelcode, s.songtype, b.`date`, b.chapter, b.hour, a.numbering AS adventure'.$from.' ORDER BY s.artist ASC, b.`date` DESC, s.id ASC LIMIT '.$perPage.' OFFSET '.(($page-1)*$perPage), $parameters);
         foreach ($hits as &$hit) {
             foreach (['title','artist','album','labelcode'] as $name) $hit[$name] = html_entity_decode((string) $hit[$name], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $hit['usage'] = array_search((int) $hit['songtype'], self::TYPES, true) ?: '';

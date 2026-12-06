@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.42 — 2026-12-06
+
+- Match music search results to broadcast tables: striped rows, cover images, genre names and existing Musicbox/Wunderwerk icons.
+- Link music metadata to field searches, covers and genres to song details, usage icons to collections and broadcast references to broadcasts.
+- Preserve filter memory and pagination. No database migration or reindex required.
+
 ## 1.4.41 — 2026-12-06
 
 - Remember unified-search filters and page size per frontend module in the visitor session, without storing the query or page number. Explicit full search links and legacy DPI links override remembered preferences.

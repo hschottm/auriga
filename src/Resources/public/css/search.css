@@ -36,12 +36,13 @@
 .auriga-unified-search .auriga-page-size label{margin:0}.auriga-unified-search .auriga-page-size select{width:auto;margin:0}
 .auriga-unified-search .auriga-page-size .auriga-search-hint{flex-basis:100%}
 .auriga-unified-search .auriga-music-table-wrap{overflow-x:auto;max-width:100%;margin-block:1rem;-webkit-overflow-scrolling:touch}
-.auriga-unified-search .auriga-music-table{width:100%;min-width:52rem;border-collapse:collapse;font-size:.92rem;line-height:1.4}
-.auriga-unified-search .auriga-music-table caption{text-align:left;color:var(--auriga-muted);padding-bottom:.5rem}
-.auriga-unified-search .auriga-music-table th{text-align:left;border-bottom:2px solid #9aabbe;background:#edf3fa}
-.auriga-unified-search .auriga-music-table th,.auriga-unified-search .auriga-music-table td{padding:.55rem .65rem;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--auriga-line)}
-.auriga-unified-search .auriga-music-table tbody tr:nth-child(even){background:#f7f9fc}
-.auriga-unified-search .auriga-music-table td:first-child{min-width:9rem;font-weight:600}
-.auriga-unified-search .auriga-music-table .auriga-usage-badge{margin:0;font-size:.8rem}
+.auriga-unified-search .auriga-music-table{width:100%;min-width:60rem;border-collapse:collapse}
+.auriga-unified-search .auriga-music-table th{border-bottom:3px solid #212529;text-align:left;background:transparent}
+.auriga-unified-search .auriga-music-table td,.auriga-unified-search .auriga-music-table th{padding:.75rem;vertical-align:middle}
+.auriga-unified-search .auriga-music-table tbody tr:nth-child(odd){background:#f2f2f2}
+.auriga-unified-search .auriga-music-table tbody tr:hover{background:#e8e8e8}
+.auriga-unified-search .auriga-music-table .cover img{width:64px;height:64px;max-width:none;object-fit:contain}
+.auriga-unified-search .auriga-music-table a{color:inherit;text-decoration:none}
+.auriga-unified-search .auriga-music-table a:hover{text-decoration:underline}
 
 .auriga-unified-search button.auriga-filter-reset{background:#fff;color:#164e85;border-color:#9aabbe}

@@ -14,3 +14,5 @@ $GLOBALS['TL_LANG']['auriga_search'] = [
     'apply'=>'Filter anwenden', 'activeFilters'=>'Aktive Filter', 'remove'=>'Filter entfernen', 'more'=>'Alle Treffer anzeigen',
     'startHint'=>'Gib einen Suchbegriff ein oder wähle unter Filter eine Musiksammlung aus.',
 ];
+
+$GLOBALS['TL_LANG']['auriga_search']['genres'] = 'Musiktypen';

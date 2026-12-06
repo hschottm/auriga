@@ -83,6 +83,7 @@ final class ModuleSearch extends ModulePTW
                     $result = (new MusicSearch($db))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage);
                     $page = $result['page'];
                     $songPage = $this->publicPage($this->jumpTo_song);
+                    $genres = $db->fetchAllKeyValue('SELECT id, name FROM tl_genre');
                 } else {
                     $result = $container->get(AurigaSearchEngine::class)->search($state->query, $kind, $kind === 'story' ? $state->adventure : 0, $page, $preview ? 10 : $state->perPage);
                 }
@@ -90,6 +91,17 @@ final class ModuleSearch extends ModulePTW
                     if ($kind === 'music') {
                         $hit['broadcastUrl'] = $target->getFrontendUrl('/broadcast/'.rawurlencode($routes->alias($hit['date'])));
                         $hit['url'] = $songPage ? $songPage->getFrontendUrl('/song/'.(int)$hit['id']) : $hit['broadcastUrl'];
+                        $hit['coverUrl'] = !empty($hit['cover']) ? $this->getCovername($hit['cover']) : '';
+                        $hit['coverUrl'] = $hit['coverUrl'] ?: 'bundles/hschottmauriga/images/cover-placeholder.svg';
+                        $hit['genreNames'] = [];
+                        foreach (\Contao\StringUtil::deserialize($hit['genres'], true) as $genre) {
+                            if (is_scalar($genre) && isset($genres[$genre])) $hit['genreNames'][] = $genres[$genre];
+                        }
+                        foreach (['title','artist','album','year','labelcode'] as $field) {
+                            $hit[$field.'Url'] = $state->url($base, ['aq'=>(string)$hit[$field], 'as'=>'music', 'af'=>$field, 'au'=>[], 'ap'=>1]);
+                        }
+                        $hit['usageUrl'] = $state->url($base, ['aq'=>'', 'as'=>'music', 'af'=>'all', 'au'=>[$hit['usage']], 'ap'=>1]);
+
                     } elseif ($kind === 'lexicon') {
                         $record = $db->fetchAssociative("SELECT alias FROM tl_auriga_lexicon WHERE id=? AND published='1'", [(int)$hit['recordId']]);
                         if (!$record || !$record['alias']) continue;
