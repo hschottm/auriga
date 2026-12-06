@@ -13,14 +13,15 @@ final class AurigaSearchEngine
         if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $index)) throw new \InvalidArgumentException('Invalid Auriga search index name.');
     }
 
-    public function search(string $query, string $kind = '', int $adventure = 0, int $page = 1): array
+    public function search(string $query, string $kind = '', int $adventure = 0, int $page = 1, int $perPage = 10): array
     {
         $query = trim($query);
+        $perPage = in_array($perPage, Search\SearchRequest::PAGE_SIZES, true) ? $perPage : 10;
         if (mb_strlen($query) < 2 || mb_strlen($query) > 200) return ['hits'=>[], 'totalHits'=>0, 'totalPages'=>0];
         $filter = [];
         if (in_array($kind, ['story', 'lexicon'], true)) $filter[] = 'kind = "'.$kind.'"';
         if ($adventure > 0) $filter[] = 'adventure = '.$adventure;
-        $options = ['q'=>$query, 'page'=>max(1,min(100,$page)), 'hitsPerPage'=>10,
+        $options = ['q'=>$query, 'page'=>max(1,min(intdiv(1000, $perPage),$page)), 'hitsPerPage'=>$perPage,
             'attributesToRetrieve'=>['id','kind','recordId','date','title','adventure','chapter','hour','time','start','end','alias','anchor','text'],
             'attributesToCrop'=>['text:45'], 'cropMarker'=>'…', 'filter'=>$filter];
         if ($this->embedder !== '') $options['hybrid'] = ['embedder'=>$this->embedder, 'semanticRatio'=>0.5];

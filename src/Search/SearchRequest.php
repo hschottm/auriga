@@ -6,6 +6,8 @@ namespace Hschottm\AurigaBundle\Search;
 /** Validated GET state shared by form, group links, filters and pagination. */
 final class SearchRequest
 {
+    public const PAGE_SIZES = [10, 20, 50, 100, 1000];
+    public int $perPage;
     public string $query;
     public string $scope;
     public string $kind;
@@ -18,6 +20,8 @@ final class SearchRequest
     {
         $get = static fn(string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
         $legacy = !array_key_exists('aq', $input) && array_key_exists('search', $input);
+        $size = (int) $get(array_key_exists('ar', $input) ? 'ar' : 'results');
+        $this->perPage = in_array($size, self::PAGE_SIZES, true) ? $size : 10;
         $this->query = trim($get($legacy ? 'search' : 'aq'));
         $this->kind = in_array($get('ak'), ['story','lexicon'], true) ? $get('ak') : '';
         $scope = $get('as');
@@ -32,7 +36,7 @@ final class SearchRequest
 
     public function url(string $base, array $changes = []): string
     {
-        $state = array_replace(['aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page], $changes);
+        $state = array_replace(['aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage], $changes);
         return $base.(str_contains($base, '?') ? '&' : '?').http_build_query($state, '', '&', PHP_QUERY_RFC3986);
     }
 }

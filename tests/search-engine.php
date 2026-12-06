@@ -81,7 +81,7 @@ $twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Res
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
 $twig->getRuntime(Twig\Runtime\EscaperRuntime::class)->addSafeClass(Contao\CoreBundle\String\HtmlAttributes::class, ['html']);
 require __DIR__.'/../src/Resources/contao/languages/de/auriga_search.php';
-$data=['searchId'=>'search-1','labels'=>$GLOBALS['TL_LANG']['auriga_search'],'query'=>'"><script>alert(1)</script>', 'scope'=>'text','kind'=>'story','field'=>'all','uses'=>[],'chips'=>[],
+$data=['perPage'=>10,'pageSizes'=>Hschottm\AurigaBundle\Search\SearchRequest::PAGE_SIZES,'searchId'=>'search-1','labels'=>$GLOBALS['TL_LANG']['auriga_search'],'query'=>'"><script>alert(1)</script>', 'scope'=>'text','kind'=>'story','field'=>'all','uses'=>[],'chips'=>[],
     'fields'=>Hschottm\AurigaBundle\Search\MusicSearch::FIELDS,'usages'=>array_keys(Hschottm\AurigaBundle\Search\MusicSearch::TYPES),
     'adventure'=>82,'action'=>'/suche','searched'=>true,'error'=>'',
     'groups'=>[['kind'=>'story','title'=>'Geschichten','total'=>1,'error'=>'','more'=>'','previous'=>'','next'=>'/suche?aq=Rimski&ap=2',

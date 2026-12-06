@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.40 — 2026-12-06
+
+- Render every unified-search music result group as a compact semantic table with song, artist, album, year, label code, usage and broadcast columns; keep wide tables scrollable on small screens.
+- Add selectable page sizes of 10, 20, 50, 100 and 1000 for full music/story/lexicon result lists. Preserve the choice in filters and pagination, accept legacy DPI results values and respect Meilisearch’s 1000-hit boundary. Overview previews remain three hits per group.
+- Test variable limits/offsets, invalid sizes, state persistence, Meilisearch pagination and table markup. No migration or reindex required.
+
 ## 1.4.39 — 2026-12-06
 
 - Combine music, adventure stories and lexicon in Auriga-Suche with grouped previews, dedicated result pages and responsive, accessible filters.

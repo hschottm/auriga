@@ -13,6 +13,12 @@
       <button type="submit" name="as" value="{{ value }}" aria-pressed="{{ scope == value ? 'true' : 'false' }}">{{ label }}</button>
       {% endfor %}
     </div>
+    <div class="auriga-page-size">
+      <label for="{{ searchId }}-size">{{ labels.perPage }}</label>
+      <select id="{{ searchId }}-size" name="ar">{% for size in pageSizes %}<option value="{{ size }}"{% if perPage == size %} selected{% endif %}>{{ size }}</option>{% endfor %}</select>
+      <button type="submit" name="as" value="{{ scope }}">{{ labels.applySize }}</button>
+      {% if scope == 'all' or (scope == 'text' and not kind) %}<span class="auriga-search-hint">{{ labels.previewHint }}</span>{% endif %}
+    </div>
     <details class="auriga-search-filters">
       <summary>{{ labels.filters }}{% if chips %} ({{ chips|length }}){% endif %}</summary>
       <div class="auriga-filter-grid">
@@ -53,21 +59,32 @@
       <h2 id="{{ searchId }}-{{ group.kind }}">{{ group.title }}{% if not group.error %} <span class="auriga-result-count">{{ group.total }}</span>{% endif %}</h2>
       {% if group.error %}<p role="alert">{{ group.error }}</p>{% else %}
       {% if group.results is empty %}<p>{{ labels.empty }}</p>{% endif %}
+      {% if group.kind == 'music' %}
+        {% if group.results %}
+        <div class="auriga-music-table-wrap" role="region" aria-labelledby="{{ searchId }}-music" tabindex="0">
+          <table class="auriga-music-table">
+            <caption>{{ labels.musicResults }}</caption>
+            <thead><tr>{% for key in ['title','artist','album','year','labelcode','usage','broadcast'] %}<th scope="col">{{ labels[key] }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for result in group.results %}<tr>
+              <td><a href="{{ result.url }}">{{ result.title }}</a></td>
+              <td>{{ result.artist }}</td><td>{{ result.album }}</td><td>{{ result.year ?: '–' }}</td><td>{{ result.labelcode }}</td>
+              <td>{% if result.usage %}<span class="auriga-usage-badge">{{ labels[result.usage] }}</span>{% else %}–{% endif %}</td>
+              <td><a href="{{ result.broadcastUrl }}">{{ labels.adventureShort }} {{ result.adventure }} · {{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }}</a></td>
+            </tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        {% endif %}
+      {% else %}
       <ol class="auriga-search-results">
       {% for result in group.results %}
         <li><article>
           <h3><a href="{{ result.url }}">{{ result.title }}</a></h3>
-          {% if group.kind == 'music' %}
-            <p class="auriga-music-artist">{{ result.artist }}</p>
-            <p class="auriga-search-meta">{{ result.album }}{% if result.year %} · {{ result.year }}{% endif %}{% if result.labelcode %} · {{ result.labelcode }}{% endif %}</p>
-            <p class="auriga-search-meta"><a href="{{ result.broadcastUrl }}">{{ labels.adventureShort }} {{ result.adventure }} · {{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }}</a>{% if result.usage %} <span class="auriga-usage-badge">{{ labels[result.usage] }}</span>{% endif %}</p>
-          {% else %}
-            {% if group.kind == 'story' %}<p class="auriga-search-meta">{{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }} · {{ result.time }}</p>{% endif %}
-            <p>{{ result.snippet }}</p>
-          {% endif %}
+          {% if group.kind == 'story' %}<p class="auriga-search-meta">{{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }} · {{ result.time }}</p>{% endif %}
+          <p>{{ result.snippet }}</p>
         </article></li>
       {% endfor %}
       </ol>
+      {% endif %}
       {% if group.more %}<a class="auriga-search-more" href="{{ group.more }}">{{ labels.more }}: {{ group.title }} →</a>{% endif %}
       {% if group.previous or group.next %}<nav class="auriga-search-pagination" aria-label="{{ group.title }}: {{ labels.pagination }}">{% if group.previous %}<a rel="prev" href="{{ group.previous }}">← {{ labels.previous }}</a>{% endif %}{% if group.next %}<a rel="next" href="{{ group.next }}">{{ labels.next }} →</a>{% endif %}</nav>{% endif %}
       {% endif %}

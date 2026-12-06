@@ -49,6 +49,12 @@ check($music->search('Cayo Coco','title')['totalHits']===0,'Specific field restr
 check($music->search('%_')['totalHits']===1,'LIKE wildcards literal');
 check($music->search("' OR 1=1 --")['totalHits']===0,'Query injection treated as value');
 check($music->search('Cayo','title) OR 1=1 --')['totalHits']===25,'Invalid field falls back to safe allowlist');
+check(count($music->search('Song','title',[],1,20)['hits'])===20 && count($music->search('Song','title',[],2,20)['hits'])===5,'Music page size controls limit and offset');
+check(count($music->search('Song','title',[],1,999)['hits'])===10,'Invalid page size falls back safely');
+check((new SearchRequest(['search'=>'Song','results'=>'50']))->perPage===50,'Legacy DPI results count accepted');
+check((new SearchRequest(['ar'=>['bad']]))->perPage===10,'Array size rejected');
+parse_str(parse_url((new SearchRequest(['ar'=>'20']))->url('/suche',['ap'=>2]),PHP_URL_QUERY),$sizeState);
+check($sizeState['ar']==20,'Page size preserved in URLs');
 $first=$music->search('Song','title');$second=$music->search('Song','title',[],2);
 check(count($first['hits'])===10 && count(array_intersect(array_column($first['hits'],'id'),array_column($second['hits'],'id')))===0,'Stable disjoint pagination');
 check($music->search('Song','title',[],999)['page']===3,'Clamp last music page');
@@ -97,6 +103,12 @@ $fail=false;$requests=[];$filtered=$run(['aq'=>'Rimski','as'=>'text','aa'=>69]);
 check(in_array('adventure = 69',$requests[0]['filter'],true) && !in_array('adventure = 69',$requests[1]['filter'],true),'Adventure filter applies only to stories');
 $detail=$run(['aq'=>'Rimski','as'=>'text','ak'=>'story','ap'=>2]);
 check(count($detail['groups'])===1 && count($detail['groups'][0]['results'])===10 && $detail['groups'][0]['previous']!=='','Full group pagination');
+$sized=$run(['aq'=>'Song','as'=>'music','ar'=>20]);
+check(count($sized['groups'][0]['results'])===20 && str_contains($sized['groups'][0]['next'],'ar=20'),'Module size and next URL');
+$sizedNext=$run(['aq'=>'Song','as'=>'music','ar'=>20,'ap'=>2]);
+check(count($sizedNext['groups'][0]['results'])===5 && $sizedNext['groups'][0]['next']==='','Module last page with changed size');
+$requests=[];$run(['aq'=>'Rimski','as'=>'text','ak'=>'story','ar'=>50,'ap'=>999]);
+check($requests[0]['hitsPerPage']===50 && $requests[0]['page']===20,'Meilisearch page size and 1000-hit boundary');
 $legacy=$run(['search'=>'Song','field'=>'title','page'=>2]);
 check($legacy['scope']==='music' && count($legacy['groups'][0]['results'])===10,'Old DPI query works on unified page');
 Contao\PageModel::$pages[2]->protected=true;$partial=$run(['aq'=>'Rimski']);
@@ -110,6 +122,10 @@ foreach([$data,$browse,$detail,$legacy,$run([]),$run(['aq'=>'x']),$run(['aq'=>['
     $html=$twig->render('mod_auriga_search.html.twig',$fixture);
     check(str_contains($html,'role="search"'),'Form always available');
 }
+$tableHtml=$twig->render('mod_auriga_search.html.twig',$sized);
+$dom=new DOMDocument();@$dom->loadHTML('<?xml encoding="utf-8" ?>'.$tableHtml);$xp=new DOMXPath($dom);
+check($xp->query('//table/tbody/tr')->length===20 && $xp->query('//table/thead/tr/th')->length===7,'Music rendered as compact semantic table');
+check($xp->query('//select[@name="ar"]/option[@selected and @value="20"]')->length===1,'Selected size rendered');
 $html=$twig->render('mod_auriga_search.html.twig',$browse);
 check(str_contains($html,'value="musicbox" checked') && str_contains($html,'Filter (1)') && str_contains($html,'Musicbox von Cayo Coco'),'Visible collection state');
 $fixture=$data;$fixture['groups'][0]['results'][0]['artist']='<script>alert(1)</script>';

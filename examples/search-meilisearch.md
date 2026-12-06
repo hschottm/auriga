@@ -71,7 +71,7 @@ sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 \
 4. Auf der gewünschten Suchseite ein Contao-Inhaltselement **Modul** anlegen und das neue Modul auswählen. Alternativ `{{insert_module::MODUL-ID}}` verwenden.
 5. Das Standardtemplate `mod_auriga_search` verwenden. Bei einer Anpassung lässt es sich über das Auriga-Templatefeld ersetzen.
 
-Die responsive Suchmaske benötigt kein JavaScript. Ab Version 1.4.39 bietet sie die Bereiche Alles, Musik und Abenteuer & Lexikon. Übersichten zeigen bis zu drei Treffer je Gruppe; über Alle Treffer anzeigen erscheinen zehn Treffer pro Seite. Eine Abenteuernummer beschränkt ausschließlich Geschichten dieses Abenteuers; Musik und Lexikon bleiben davon unabhängig. Treffer zeigen Ausschnitt, Kapitel, Stunde und Zeitbereich. Geschichten verlinken auf einen stabilen Abschnittsanker, Lexikonartikel auf ihren bestehenden Alias. Audio wird nicht automatisch gestartet.
+Die responsive Suchmaske benötigt kein JavaScript. Ab Version 1.4.39 bietet sie die Bereiche Alles, Musik und Abenteuer & Lexikon. Übersichten zeigen bis zu drei Treffer je Gruppe; über Alle Treffer anzeigen erscheinen standardmäßig zehn Treffer pro Seite. Eine Abenteuernummer beschränkt ausschließlich Geschichten dieses Abenteuers; Musik und Lexikon bleiben davon unabhängig. Treffer zeigen Ausschnitt, Kapitel, Stunde und Zeitbereich. Geschichten verlinken auf einen stabilen Abschnittsanker, Lexikonartikel auf ihren bestehenden Alias. Audio wird nicht automatisch gestartet.
 
 Vorhandene lokale Überschreibungen des Sendungstemplates behalten ihre Gestaltung. Die Abschnittsanker werden im erzeugten Story-HTML ergänzt; Voraussetzung ist, dass das Template `broadcast.storyhtml` ausgibt.
 
@@ -112,13 +112,13 @@ Das bestehende Frontendmodul **Auriga-Suche** ist jetzt die gemeinsame Suchoberf
 1. Auriga aktualisieren, Cache leeren und Assets installieren (Befehle unten).
 2. Unter Themes → Frontend-Module die **Auriga-Suche** bearbeiten. Die öffentlichen Zielseiten **Sendung** und **Lexikon** einstellen. Optional die Zielseite **Song** ergänzen: dann öffnet ein Musiktitel die Songdetails; ohne diese Einstellung öffnet er die zugehörige Sendung.
 3. Auf der bestehenden Seite `/dpi` im Inhaltselement **Modul** das bisherige DPI-Modul durch **Auriga-Suche** ersetzen. Nicht beide Suchmodule gleichzeitig einbinden. Der Seitenalias kann `/dpi` bleiben, der Navigationstitel beispielsweise „Suche“ werden.
-4. Damit bleiben Links nach `/dpi?search=…&field=…` sowie über Contaos Parameterauflösung gelesene alte `/search/…/field/…`-Links nutzbar. Sie öffnen den Musikbereich. Die neue Oberfläche verwendet eigene GET-Parameter und zehn Treffer pro Ergebnisseite; alte `results`-Werte werden nicht übernommen.
+4. Damit bleiben Links nach `/dpi?search=…&field=…` sowie über Contaos Parameterauflösung gelesene alte `/search/…/field/…`-Links nutzbar. Sie öffnen den Musikbereich. Die neue Oberfläche verwendet eigene GET-Parameter und eine wählbare Trefferzahl pro Ergebnisseite; alte `results`-Werte werden ab Version 1.4.40 übernommen.
 5. Falls die gemeinsame Suche stattdessen auf einer anderen Seite eingebunden wird, die alte DPI-Seite für vorhandene Links zunächst behalten und die Suchzielseite in den übrigen Auriga-Modulen nach Bedarf umstellen. Der bisherige DPI-Modultyp bleibt unverändert verfügbar.
 6. Das mitgelieferte Template `mod_auriga_search` verwenden. Lokale Überschreibungen dieses Templates müssen an die neue Gruppenstruktur angepasst oder entfernt werden. Ein bisheriges `mod_auriga_dpi`-Template ist für die gemeinsame Suche nicht geeignet. Kein zusätzliches CSS im Seitenlayout notwendig; das Modul lädt seine CSS-Datei selbst.
 
 ```sh
 cd /volume1/docker/nasbrill
-sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.39 --with-all-dependencies
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.40 --with-all-dependencies
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console cache:clear --env=prod
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console assets:install public --env=prod
 ```
@@ -135,3 +135,5 @@ sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/cont
 - Ein Ausfall von Meilisearch betrifft nur Geschichten/Lexikon; die Musiktreffer bleiben verfügbar. Fehler werden pro Ergebnisgruppe angezeigt.
 
 Zum Prüfen: einen bekannten Interpreten suchen; dann Musik → Filter → Musicbox von Cayo Coco ohne Suchbegriff; mehrere Verwendungen kombinieren; Seite 2 und Zurück testen; einen alten DPI-Link öffnen und eine Geschichte über ihren Zeitabschnitt aufrufen.
+
+Ab Version 1.4.40 werden Musiktreffer in allen Bereichen tabellarisch ausgegeben, auf schmalen Bildschirmen horizontal scrollbar. **Treffer pro Seite** bietet 10, 20, 50, 100 oder 1000 Einträge; mit **Übernehmen** wird wieder auf Seite 1 begonnen. Die Auswahl gilt für vollständige Trefferlisten aller Bereiche, bleibt in Links erhalten und ändert nicht die drei Vorschautreffer der Übersicht. Die Meilisearch-Grenze von insgesamt 1000 Treffern pro Abfrage bleibt bestehen.

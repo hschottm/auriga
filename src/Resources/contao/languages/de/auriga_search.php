@@ -1,5 +1,6 @@
 <?php
 $GLOBALS['TL_LANG']['auriga_search'] = [
+    'perPage'=>'Treffer pro Seite', 'applySize'=>'Übernehmen', 'previewHint'=>'Die Übersicht zeigt drei Treffer je Bereich; die Auswahl gilt für die vollständigen Trefferlisten.', 'musicResults'=>'Musiktreffer', 'broadcast'=>'Sendung',
     'query'=>'Auriga durchsuchen', 'placeholder'=>'Suchbegriff, Titel, Interpret oder Person …',
     'scope'=>'Suchbereich', 'all'=>'Alles', 'music'=>'Musik', 'text'=>'Abenteuer & Lexikon', 'story'=>'Abenteuergeschichten', 'lexicon'=>'Lexikon',
     'adventure'=>'Abenteuernummer (optional)', 'adventureShort'=>'Abenteuer', 'submit'=>'Suchen', 'chapter'=>'Kapitel', 'hour'=>'Stunde',
