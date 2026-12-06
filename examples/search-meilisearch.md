@@ -118,7 +118,7 @@ Das bestehende Frontendmodul **Auriga-Suche** ist jetzt die gemeinsame Suchoberf
 
 ```sh
 cd /volume1/docker/nasbrill
-sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.42 --with-all-dependencies
+sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.43 --with-all-dependencies
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console cache:clear --env=prod
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console assets:install public --env=prod
 ```
@@ -138,4 +138,4 @@ Zum Prüfen: einen bekannten Interpreten suchen; dann Musik → Filter → Music
 
 Ab Version 1.4.40 werden Musiktreffer in allen Bereichen tabellarisch ausgegeben, auf schmalen Bildschirmen horizontal scrollbar. **Treffer pro Seite** bietet 10, 20, 50, 100 oder 1000 Einträge; mit **Übernehmen** wird wieder auf Seite 1 begonnen. Die Auswahl gilt für vollständige Trefferlisten aller Bereiche, bleibt in Links erhalten und ändert nicht die drei Vorschautreffer der Übersicht. Die Meilisearch-Grenze von insgesamt 1000 Treffern pro Abfrage bleibt bestehen.
 
-Ab Version 1.4.42 werden Suchbereich, Musikfeld, Musikverwendungen, Geschichten-/Lexikonfilter, Abenteuernummer und Seitengröße pro Frontendmodul in der Besuchersitzung gespeichert. Beim erneuten Öffnen ohne Suchparameter sind sie vorausgewählt. Suchbegriff und Seitennummer werden nicht gespeichert. Vollständige Suchlinks und alte DPI-Links bleiben unabhängig von gespeicherten Filtern. **Filter zurücksetzen** löscht die gespeicherte Auswahl und stellt Alles, alle Felder, keine Verwendungs-/Abenteuerfilter und 10 Treffer pro Seite wieder her; ein eingegebener Suchbegriff bleibt erhalten. Die Speicherung endet mit der Besuchersitzung und wird nicht geräteübergreifend synchronisiert.
+Ab Version 1.4.43 werden Suchbereich, Musikfeld, Musikverwendungen, Geschichten-/Lexikonfilter, Abenteuernummer und Seitengröße pro Frontendmodul in der Besuchersitzung gespeichert. Beim erneuten Öffnen ohne Suchparameter sind sie vorausgewählt. Suchbegriff und Seitennummer werden nicht gespeichert. Vollständige Suchlinks und alte DPI-Links bleiben unabhängig von gespeicherten Filtern. **Filter zurücksetzen** löscht die gespeicherte Auswahl und stellt Alles, alle Felder, keine Verwendungs-/Abenteuerfilter und 10 Treffer pro Seite wieder her; ein eingegebener Suchbegriff bleibt erhalten. Die Speicherung endet mit der Besuchersitzung und wird nicht geräteübergreifend synchronisiert.

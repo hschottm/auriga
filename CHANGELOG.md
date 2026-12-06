@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.43 — 2026-12-06
+
+- Replace legacy special-music GIF icons with a consistent SVG set: gold star for Wunderwerke, blue waveform for background music and teal jukebox for Musicbox von Cayo Coco.
+- Use the icons in broadcasts, song details, DPI, special-music elements and unified search, with accessible labels and explicit dimensions.
+
 ## 1.4.42 — 2026-12-06
 
 - Match music search results to broadcast tables: striped rows, cover images, genre names and existing Musicbox/Wunderwerk icons.

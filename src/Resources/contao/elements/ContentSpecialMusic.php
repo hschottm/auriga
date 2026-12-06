@@ -92,10 +92,13 @@ class ContentSpecialMusic extends \Contao\ContentElement
 			switch ($objSong->songtype)
 			{
 				case 1:
-					$special = '<img src="bundles/hschottmauriga/images/jukebox.gif" alt="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['musicbox'][0] . '" title="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['musicbox'][1] . '" />';
+					$special = '<img src="bundles/hschottmauriga/images/musicbox.svg" width="28" height="28" class="auriga-music-icon" alt="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['musicbox'][0] . '" title="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['musicbox'][1] . '" />';
 					break;
 				case 2:
-					$special = '<img src="bundles/hschottmauriga/images/wunderwerk.gif" alt="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['wunderwerk'][0] . '" title="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['wunderwerk'][1] . '" />';
+					$special = '<img src="bundles/hschottmauriga/images/music-wonder.svg" width="28" height="28" class="auriga-music-icon" alt="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['wunderwerk'][0] . '" title="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['wunderwerk'][1] . '" />';
+					break;
+				case 3:
+					$special = '<img src="bundles/hschottmauriga/images/music-background.svg" width="28" height="28" class="auriga-music-icon" alt="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['hintergrundmusik'][0] . '" title="' . $GLOBALS['TL_LANG']['tl_broadcast_song']['hintergrundmusik'][1] . '" />';
 					break;
 				default:
 					$special = '';
