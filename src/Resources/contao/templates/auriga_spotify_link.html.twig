@@ -1,0 +1,3 @@
+{% if title|default('')|trim and artist|default('')|trim %}
+<a class="auriga-spotify-link" hidden href="https://open.spotify.com/search/{{ (title ~ ' ' ~ artist)|url_encode }}" target="_blank" rel="noopener noreferrer" title="Spotify: {{ title }} – {{ artist }}" aria-label="{{ title }} – {{ artist }} auf Spotify suchen (neuer Tab)">Spotify<span aria-hidden="true"> ↗</span></a>
+{% endif %}

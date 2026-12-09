@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.48 — 2026-12-09
+
+- Add compact Spotify search links beside music titles in broadcast, DPI, unified search, song details and special music templates without adding a column.
+- Add an accessible toggle, hidden links by default, and a browser-wide preference synchronized across pages and tabs; gracefully handle unavailable storage.
+- Load shared bundle assets automatically. No Spotify API, database migration or reindex required; full local template overrides need the new includes.
+
 ## 1.4.47 — 2026-12-06
 
 - Remove broadcast storycontent and lexicon description editors/schema definitions and all legacy database-text fallbacks. Frontend and search use assigned Markdown files exclusively.

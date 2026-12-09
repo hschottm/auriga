@@ -49,6 +49,7 @@ class ModuleDPI extends ModulePTW
 	 */
 	protected function compile()
 	{
+        \Hschottm\AurigaBundle\SpotifyLinks::registerAssets();
 		global $objPage;
 
 		// DPI can be rendered without a song module loading these labels first.

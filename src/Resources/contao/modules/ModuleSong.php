@@ -351,6 +351,7 @@ class ModuleSong extends ModulePTW
 	 */
 	protected function compile()
 	{
+        \Hschottm\AurigaBundle\SpotifyLinks::registerAssets();
 		global $objPage;
 
 		//require_once(TL_ROOT . '/plugins/cloudfusion/cloudfusion.class.php');

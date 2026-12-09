@@ -1,6 +1,7 @@
 {% block content %}
 {% if song|default is iterable %}
 <div{{ attrs(cssID|default).addClass([class|default, 'ptw_song']).addStyle(style|default) }}>
+{% include '@Contao/auriga_spotify_toggle.html.twig' only %}
 {% if headline %}
 
 <{{ hl }}>{{ headline }}</{{ hl }}>
@@ -77,7 +78,7 @@
 	</tr>
 	<tr>
 		<td class="key">{{ lngTitle }}</td>
-		<td class="value">{{ song.title }}</td>
+		<td class="value">{{ song.title }} {% include '@Contao/auriga_spotify_link.html.twig' with {title: song.title, artist: song.artist} only %}</td>
 	</tr>
 	<tr>
 		<td class="key">{{ lngArtist }}</td>

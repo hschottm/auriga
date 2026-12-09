@@ -157,7 +157,9 @@ check($run(['search'=>'Song','field'=>'title','results'=>20],true)['perPage']===
 check($run(['aq'=>'Song','as'=>'music','ar'=>100],true)['perPage']===100,'Explicit modern result count overrides saved size');
 check($run([],true)['perPage']===100,'Updated page size survives return to search');
 // Real Twig with strict variables, same fixtures as module output.
-$twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules'),['autoescape'=>'html','strict_variables'=>true]);
+$loader=new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules');
+$loader->addPath(__DIR__.'/../src/Resources/contao/templates', 'Contao');
+$twig=new Twig\Environment($loader,['autoescape'=>'html','strict_variables'=>true]);
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
 $twig->getRuntime(Twig\Runtime\EscaperRuntime::class)->addSafeClass(Contao\CoreBundle\String\HtmlAttributes::class, ['html']);
 foreach([$data,$browse,$detail,$legacy,$run([]),$run(['aq'=>'x']),$run(['aq'=>['invalid']])] as $fixture) {

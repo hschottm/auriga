@@ -62,6 +62,7 @@ class ContentSpecialMusic extends \Contao\ContentElement
 	 */
 	protected function compile()
 	{
+        \Hschottm\AurigaBundle\SpotifyLinks::registerAssets();
         $GLOBALS['TL_CSS'][] = 'bundles/hschottmauriga/css/special-music.css|static';
 		global $objPage;
 		

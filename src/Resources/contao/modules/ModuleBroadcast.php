@@ -49,6 +49,7 @@ class ModuleBroadcast extends ModulePTW
 	 */
 	protected function compile()
 	{
+        \Hschottm\AurigaBundle\SpotifyLinks::registerAssets();
         $GLOBALS['TL_CSS'][] = 'bundles/hschottmauriga/css/chapter-navigation.css|static';
 		global $objPage;
         // Sidecars may be edited or added independently of Contao's database.

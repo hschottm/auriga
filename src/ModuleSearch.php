@@ -24,6 +24,7 @@ final class ModuleSearch extends ModulePTW
 
     protected function compile()
     {
+        \Hschottm\AurigaBundle\SpotifyLinks::registerAssets();
         global $objPage;
         $objPage->cache = 0;
         $objPage->clientCache = 0;

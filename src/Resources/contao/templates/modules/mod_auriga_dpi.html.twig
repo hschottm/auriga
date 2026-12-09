@@ -1,5 +1,6 @@
 {% block content %}
 <div{{ attrs(cssID|default).addClass([class|default, 'ptw_broadcast', 'auriga-search']).addStyle(style|default) }}>
+{% include '@Contao/auriga_spotify_toggle.html.twig' only %}
 {% block headline %}
 {% if headline %}<{{ hl }}>{{ headline }}</{{ hl }}>{% endif %}
 {% endblock %}
@@ -49,7 +50,7 @@
 	<tr>
 		<td class="auriga-search-adventure" data-label="{{ adventure }}"><a href="{{ song.advurl }}">{{ song.adventure }}</a></td>
 		<td class="auriga-search-special">{{ song.special|raw }}</td>
-		<td class="auriga-search-title" data-label="{{ title }}"><a href="{{ song.titleurl }}">{{ song.title }}</a></td>
+		<td class="auriga-search-title" data-label="{{ title }}"><a href="{{ song.titleurl }}">{{ song.title }}</a> {% include '@Contao/auriga_spotify_link.html.twig' with {title: song.title, artist: song.artist} only %}</td>
 		<td class="auriga-search-artist" data-label="{{ artist }}"><a href="{{ song.artisturl }}">{{ song.artist }}</a></td>
 		<td class="cover auriga-search-cover"><a href="{{ song.idurl }}">{{ song.cover|raw }}</a></td>
 		<td class="auriga-search-album" data-label="{{ album }}"><a href="{{ song.albumurl }}">{{ song.album }}</a></td>

@@ -1,5 +1,6 @@
 {% block content %}
 <div{{ attrs(cssID|default).addClass([class|default, 'auriga-unified-search', 'block']).addStyle(style|default) }}>
+{% include '@Contao/auriga_spotify_toggle.html.twig' only %}
   {% if headline|default %}<{{ hl }}>{{ headline }}</{{ hl }}>{% endif %}
   {% block search_form %}
   <form method="get" action="{{ action }}" role="search" class="auriga-search-form">
@@ -81,7 +82,7 @@
             <tbody>{% for result in group.results %}<tr>
               <td><a href="{{ result.broadcastUrl }}">{{ labels.adventureShort }} {{ result.adventure }} · {{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }}</a></td>
               <td>{% if result.usage %}<a href="{{ result.usageUrl }}" title="{{ labels[result.usage] }}"><img class="auriga-music-icon" width="28" height="28" src="bundles/hschottmauriga/images/{{ result.usage == 'wonder' ? 'music-wonder.svg' : (result.usage == 'musicbox' ? 'musicbox.svg' : 'music-background.svg') }}" alt="{{ labels[result.usage] }}"></a>{% endif %}</td>
-              <td><a href="{{ result.titleUrl }}">{{ result.title }}</a></td>
+              <td><a href="{{ result.titleUrl }}">{{ result.title }}</a> {% include '@Contao/auriga_spotify_link.html.twig' with {title: result.title, artist: result.artist} only %}</td>
               <td><a href="{{ result.artistUrl }}">{{ result.artist }}</a></td>
               <td class="cover"><a href="{{ result.url }}"><img src="{{ result.coverUrl }}" alt="{{ result.album }}" width="64" height="64" loading="lazy"></a></td>
               <td><a href="{{ result.albumUrl }}">{{ result.album }}</a></td>

@@ -1,0 +1,12 @@
+.auriga-spotify-link[hidden], .auriga-spotify-preference[hidden] { display: none !important; }
+.auriga-spotify-preference { display: flex; justify-content: flex-end; margin-block: .25rem .5rem; }
+.auriga-spotify-toggle { display: inline-flex; align-items: center; gap: .45rem; position: relative; min-height: 32px; cursor: pointer; font-size: .85rem; color: #495057; }
+.auriga-spotify-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.auriga-spotify-switch { width: 30px; height: 18px; border-radius: 12px; background: #6c757d; flex: none; }
+.auriga-spotify-switch::after { content: ''; display: block; width: 14px; height: 14px; margin: 2px; border-radius: 50%; background: #fff; }
+.auriga-spotify-toggle input:checked + .auriga-spotify-switch { background: #0866ca; }
+.auriga-spotify-toggle input:checked + .auriga-spotify-switch::after { transform: translateX(12px); }
+.auriga-spotify-toggle input:focus-visible + .auriga-spotify-switch { outline: 2px solid #0866ca; outline-offset: 3px; }
+a.auriga-spotify-link { display: inline-flex; align-items: center; min-height: 24px; padding: 0 .25rem; margin-inline-start: .35rem; font-size: .75rem; line-height: 1.2; white-space: nowrap; color: #146c43; text-decoration: none; border: 0; }
+a.auriga-spotify-link:hover { text-decoration: underline; }
+a.auriga-spotify-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

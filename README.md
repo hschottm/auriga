@@ -1,6 +1,6 @@
 # Auriga for Contao 5.7
 
-Version **1.4.36**, available on `master`, targets **Contao 5.7.x**, **PHP 8.3+** and Symfony 7.4.
+Version **1.4.48**, available on `master`, targets **Contao 5.7.x**, **PHP 8.3+** and Symfony 7.4.
 For Contao 4.13, use tag `1.2.1`.
 
 ## Installation / update
@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.47 --with-all-dependencies
+composer require hschottm/auriga:1.4.48 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -718,3 +718,17 @@ with an optional per-adventure file override. See
 [Installation, NAS-Befehle, Indexierungsumfang und Einrichtung](examples/search-meilisearch.md).
 
 Die **Auriga-Suche** vereint ab Version 1.4.39 Musik, Geschichten und Lexikon. Musikfilter für Hintergrundmusik, Wunderwerke und Musicbox von Cayo Coco unterstützen auch das Stöbern ohne Suchbegriff. Einrichtung und Umstellung der bisherigen DPI-Seite: [Gemeinsame Suche](examples/search-meilisearch.md#gemeinsame-suche-ab-version-1439).
+
+## Optional Spotify links
+
+Music tables and song details offer a compact Spotify search link next to the title.
+The “Spotify-Links” switch is off by default and stores the preference in browser
+localStorage across pages and tabs. No Spotify API credentials are required and no
+Spotify request is made until a link is opened. Links search by title and artist;
+they do not guarantee availability or select a specific recording.
+
+Install bundle assets and clear the production cache after updating. Templates
+inheriting the bundled templates receive the feature automatically. Full local
+copies or overridden title-row blocks must incorporate the `auriga_spotify_link`
+and `auriga_spotify_toggle` includes. No database migration or search reindex is
+needed for this feature.

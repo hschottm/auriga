@@ -1,6 +1,7 @@
 {% block content %}
 {% if broadcasts|default is iterable %}
 <div{{ attrs(cssID|default).addClass([class|default, 'ptw_broadcast']).addStyle(style|default) }}>
+{% include '@Contao/auriga_spotify_toggle.html.twig' only %}
 {% if headline %}
 <{{ hl }}>{{ headline }}</{{ hl }}>
 {% endif %}
@@ -119,7 +120,7 @@
 	<tr>
 		<td>{{ song.sequence }}.</td>
 		<td>{{ song.special|raw }}</td>
-		<td><a href="{{ song.titleurl }}">{{ song.title }}</a></td>
+		<td><a href="{{ song.titleurl }}">{{ song.title }}</a> {% include '@Contao/auriga_spotify_link.html.twig' with {title: song.title, artist: song.artist} only %}</td>
 		<td><a href="{{ song.artisturl }}">{{ song.artist }}</a></td>
 		<td class="cover"><a href="{{ song.idurl }}">{{ song.cover|raw }}</a></td>
 		<td><a href="{{ song.albumurl }}">{{ song.album }}</a></td>
@@ -151,7 +152,7 @@
 	<tbody>
 	<tr>
 		<td>{{ titlesong.special|raw }}</td>
-		<td>{{ titlesong.title }}</td>
+		<td>{{ titlesong.title }} {% include '@Contao/auriga_spotify_link.html.twig' with {title: titlesong.title, artist: titlesong.artist} only %}</td>
 		<td>{{ titlesong.artist }}</td>
 		<td class="cover"><a href="{{ titlesong.titleurl }}">{{ titlesong.cover|raw }}</a></td>
 		<td>{{ titlesong.album }}</td>
