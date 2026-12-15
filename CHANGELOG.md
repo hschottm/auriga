@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.49 — 2026-12-15
+
+- Keep the Spotify switch visible in unified search by limiting label and checkbox styles to the search form.
+
 ## 1.4.48 — 2026-12-09
 
 - Add compact Spotify search links beside music titles in broadcast, DPI, unified search, song details and special music templates without adding a column.
