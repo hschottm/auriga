@@ -1,0 +1,33 @@
+<section class="auriga-book" hidden aria-label="{{ labels.heading }}"
+    data-book="{{ player|json_encode|e('html_attr') }}" data-token="{{ token }}"
+    data-labels="{{ labels|json_encode|e('html_attr') }}" data-title="{{ title }}">
+    <audio preload="none"></audio>
+    <div class="auriga-book-head">
+        <strong>{{ labels.heading }}</strong>
+        <select aria-label="{{ labels.chapter }}">
+            {% for chapter in player.chapters %}
+                <option value="{{ loop.index0 }}">{{ labels.chapter }} {{ chapter.number }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% if player.missing %}<p>{{ labels.missing }} – {{ player.missing|join(', ') }}</p>{% endif %}
+    <div class="auriga-book-line">
+        <span data-clock></span>
+        <input type="range" min="0" max="{{ player.duration }}" step="0.1" aria-label="{{ labels.seek }}">
+        <span data-total></span>
+    </div>
+    <div class="auriga-book-buttons">
+        <button type="button" data-prev aria-label="{{ labels.previous }}" title="{{ labels.previous }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h2v16H5zm14 0L8 12l11 8z"/></svg></button>
+        <button type="button" data-back aria-label="{{ labels.back }}" title="{{ labels.back }}">−15</button>
+        <button type="button" data-play>{{ labels.play }}</button>
+        <button type="button" data-forward aria-label="{{ labels.forward }}" title="{{ labels.forward }}">+15</button>
+        <button type="button" data-next aria-label="{{ labels.next }}" title="{{ labels.next }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4h2v16h-2zM5 4l11 8-11 8z"/></svg></button>
+        <label class="auriga-book-volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" fill="none" stroke-width="2"/></svg>
+            <input data-volume type="range" min="0" max="1" value="1" step="0.05" aria-label="{{ labels.volume }}">
+        </label>
+        <button type="button" data-restart>{{ labels.restart }}</button>
+    </div>
+    <div role="status" data-error></div>
+    <div role="status" data-save></div>
+</section>

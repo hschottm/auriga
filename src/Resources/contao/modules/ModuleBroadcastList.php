@@ -154,7 +154,9 @@ class ModuleBroadcastList extends ModulePTW
         if ($allowed) {
             AudioChapters::assets();
             $this->Template->chapterLabels = AudioChapters::labels();
-        $this->Template->playerPreference = PlayerPreference::context();
+            $preference = PlayerPreference::context();
+            $this->Template->playerPreference = $preference;
+            $this->Template->adventurePlayer = AdventurePlayer::context((int) $adventure, $arrBroadcasts, $preference);
         }
         $this->Template->lngArchivePlayer = $GLOBALS['TL_LANG']['tl_module']['aurigaArchivePlayer'];
 		ksort($allproviders);

@@ -1,6 +1,6 @@
 # Auriga for Contao 5.7
 
-Version **1.4.49**, available on `master`, targets **Contao 5.7.x**, **PHP 8.3+** and Symfony 7.4.
+Version **1.5.0**, available on `master`, targets **Contao 5.7.x**, **PHP 8.3+** and Symfony 7.4.
 For Contao 4.13, use tag `1.2.1`.
 
 ## Installation / update
@@ -8,7 +8,7 @@ For Contao 4.13, use tag `1.2.1`.
 In a Contao 5.7 project:
 
 ```sh
-composer require hschottm/auriga:1.4.49 --with-all-dependencies
+composer require hschottm/auriga:1.5.0 --with-all-dependencies
 php vendor/bin/contao-console contao:migrate --env=prod
 php vendor/bin/contao-console cache:clear --env=prod
 ```
@@ -559,6 +559,29 @@ to the media duration once known. The original recording is unchanged; browser
 seeking may buffer at transitions. This is playback navigation, not sample-exact
 editing or an access restriction on the original MP3. Browser scheduling,
 especially in background tabs, can affect boundary timing.
+
+## Continuous adventure playback
+
+Run `php vendor/bin/contao-console contao:migrate --env=prod` after updating
+to add `tl_member.aurigaStoryProgress`. Clear the production cache and refresh
+bundle assets. The broadcast list renders the `adventure_player` Twig block
+between `adventure_header` and `table_wrapper`. Templates inheriting those
+blocks pick it up automatically. For a full local copy of the template, port
+the new block from `mod_auriga_broadcastlist.html.twig`.
+
+The same archive root and member groups apply as for individual recordings.
+The player appears when at least one regular numbered chapter has playable
+story ranges. It uses chapter and hour order, selecting the first recording
+with valid ranges per broadcast. It reports gaps in the chapter numbers and
+unavailable story hours. It cannot infer missing chapters after the last
+catalogued chapter. The player streams through the existing protected URLs.
+
+The player stores elapsed story seconds per adventure on the member account
+every 15 seconds during playback, when pausing, seeking and changing segments,
+and attempts a final save on leaving the page. Reload on another device to
+resume. Restart and completion clear the saved position. Changing the playlist
+can shift the passage at that position. Media Session controls depend on browser
+and OS support. Touch devices use the system volume controls.
 
 ## Member playback preference
 

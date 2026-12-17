@@ -41,3 +41,11 @@ $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['mode'] = 'Playback ver
 $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['full'] = 'Full broadcast';
 $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['story'] = 'Story only';
 $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['preferenceError'] = 'Your preference could not be saved. Please select it again or reload the page.';
+
+$GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['adventure'] = [
+    'volume' => 'Volume', 'heading' => 'Listen to the entire adventure', 'chapter' => 'Chapter', 'missing' => 'Missing or incomplete chapters',
+    'play' => 'Play', 'resume' => 'Resume', 'pause' => 'Pause', 'restart' => 'Start over',
+    'previous' => 'Previous chapter', 'next' => 'Next chapter', 'back' => 'Back 15 seconds', 'forward' => 'Forward 15 seconds',
+    'seek' => 'Playback position', 'error' => 'Playback interrupted. Try again or choose another chapter.',
+    'saveError' => 'Could not save your position. Please check your login.',
+];

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 — 2026-12-17
+
+- Add continuous story playback to adventure overviews for members with archive access. Use existing protected recordings and story ranges in chapter and hour order.
+- Add chapter navigation, 15-second skips, a shared timeline, missing chapter notices and Media Session controls.
+- Save listening progress per adventure and member across devices. Run Contao migrations to add `tl_member.aurigaStoryProgress`, refresh assets and clear the cache.
+- Full local broadcast list template overrides need the new `adventure_player` block. No audio conversion or search reindex is needed.
+
 ## 1.4.49 — 2026-12-15
 
 - Keep the Spotify switch visible in unified search by limiting label and checkbox styles to the search form.

@@ -13,6 +13,11 @@
 <p class="shortstory">{{ adventure.description|raw }}</p>
 {% endif %}
 {% endblock %}
+{% block adventure_player %}
+{% if showArchivePlayer|default(false) and adventurePlayer|default([]) %}
+    {% include '@Contao/auriga_adventure_player.html.twig' with {player: adventurePlayer, title: adventure.title, token: playerPreference.token, labels: chapterLabels.adventure} only %}
+{% endif %}
+{% endblock %}
 {% block table_wrapper %}
 <table{% block table_attributes %}{% endblock %}>
 	<thead{% block table_head_attributes %}{% endblock %}>

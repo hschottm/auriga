@@ -41,3 +41,11 @@ $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['mode'] = 'Wiedergabefa
 $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['full'] = 'Ganze Sendung';
 $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['story'] = 'Nur Abenteuer';
 $GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['preferenceError'] = 'Die Auswahl konnte nicht gespeichert werden. Bitte erneut wählen oder die Seite neu laden.';
+
+$GLOBALS['TL_LANG']['tl_content']['aurigaAudioChapters']['adventure'] = [
+    'volume' => 'Lautstärke', 'heading' => 'Das gesamte Abenteuer anhören', 'chapter' => 'Kapitel', 'missing' => 'Fehlende oder unvollständige Kapitel',
+    'play' => 'Abspielen', 'resume' => 'Fortsetzen', 'pause' => 'Pause', 'restart' => 'Von vorne',
+    'previous' => 'Vorheriges Kapitel', 'next' => 'Nächstes Kapitel', 'back' => '15 Sekunden zurück', 'forward' => '15 Sekunden vor',
+    'seek' => 'Hörposition', 'error' => 'Wiedergabe unterbrochen. Bitte erneut starten oder ein anderes Kapitel wählen.',
+    'saveError' => 'Hörposition konnte nicht gespeichert werden. Bitte Anmeldung prüfen.',
+];
