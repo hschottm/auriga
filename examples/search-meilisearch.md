@@ -36,7 +36,7 @@ Meilisearch erzeugt mit dem Master-Key Standard-API-Schlüssel. Einmalig abrufen
 sudo docker compose exec meilisearch sh -c 'wget -qO- --header="Authorization: Bearer $MEILI_MASTER_KEY" http://127.0.0.1:7700/keys'
 ```
 
-Die Werte `key` der **Default Search API Key** und **Default Admin API Key** in die Contao-`.env.local` übernehmen. Der Master-Key bleibt beim Suchdienst. Bei mehreren Anwendungen auf demselben Dienst besser eigene Schlüssel anlegen und auf den Index `auriga` beschränken. Die Admin-Berechtigung wird ausschließlich vom Konsolenbefehl verwendet.
+Die Werte `key` der **Default Search API Key** und **Default Admin API Key** in die Contao-`.env.local` übernehmen. Der Master-Key bleibt beim Suchdienst. Bei mehreren Anwendungen auf demselben Dienst besser eigene Schlüssel anlegen und auf die benötigten Indizes `auriga` und `auriga_music` beschränken. Die Admin-Berechtigung wird ausschließlich vom Konsolenbefehl verwendet.
 
 ```dotenv
 AURIGA_SEARCH_URL=http://meilisearch:7700
@@ -85,6 +85,31 @@ Vorhandene lokale Überschreibungen des Sendungstemplates behalten ihre Gestaltu
 
 Die MP3-Inhalte werden nicht gelesen. Es gibt keinen Seiten-Crawler und keinen rekursiven Archivscan.
 
+## Musik auf Meilisearch umstellen
+
+Die gemeinsame Auriga-Suche verwendet zunächst weiter SQL. Das ältere eigenständige DPI-Modul bleibt unverändert. Für die gemeinsame Suche wird neben dem Textindex ein separater Index mit dem Suffix `_music` verwaltet. Bei `AURIGA_SEARCH_INDEX=auriga` muss `auriga_music` für diese Installation reserviert sein. Der Suchschlüssel benötigt Suchzugriff und der Indexschlüssel die Verwaltungsrechte für beide Indizes.
+
+Nach Installation der neuen Bundle-Version zuerst den Cache leeren und den Musikindex erstellen. Der Testlauf zeigt die Dokumentzahlen und schreibt nichts. Ein leerer Quellbestand wird ohne ausdrückliches `--allow-empty` abgewiesen.
+
+```sh
+cd /volume1/docker/nasbrill
+sudo docker compose exec -T -u www-data web php vendor/bin/contao-console cache:clear --env=prod
+sudo docker compose exec -T -u www-data web php vendor/bin/contao-console auriga:search:index --music-only --dry-run --env=prod
+sudo docker compose exec -T -u www-data web php vendor/bin/contao-console auriga:search:index --music-only --env=prod
+```
+
+Erst nach erfolgreichem Aufbau mit plausibler Anzahl in `documents` in `web/.env.local` die Zeile `AURIGA_MUSIC_SEARCH=1` setzen und den Cache wie oben leeren. Bei Bedarf mit `0` und erneutem Leeren des Caches zu SQL zurückkehren. Die Einstellung gilt für Frontend und Konsole. Externe Umgebungsvariablen mit demselben Namen haben Vorrang.
+
+Der reguläre Aufruf von `auriga:search:index` aktualisiert jetzt zusätzlich Musik. Läuft er schon regelmäßig, ist kein zweiter Termin nötig. Für eine separate Musikaufgabe im Synology-Aufgabenplaner etwa nachts oder nach einem Import folgenden Befehl mit Docker-Berechtigung verwenden. Parallel laufende Indexaufgaben vermeiden.
+
+```sh
+/usr/local/bin/docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console auriga:search:index --music-only --env=prod
+```
+
+Jeder Lauf liest alle gespielten Titel, vergleicht ihre Prüfsummen und überträgt nur neue oder geänderte Dokumente. Gelöschte Titel werden anschließend aus dem Index entfernt. Die Datenbank liefert die sichtbaren Treffer anhand ihrer IDs, einschließlich aktueller Cover und Genres. Änderungen an Suchfeldern, Sortierung und Trefferzahlen sind nach dem nächsten Abgleich vollständig sichtbar. Ein fehlender Treffer ist ein normales Ergebnis. Bei einem Ausfall wird die SQL-Suche verwendet und eine Warnung protokolliert.
+
+Zum Prüfen einen bekannten längeren Interpreten mit einem Tippfehler suchen, die Feldsuche wechseln, zwei Verwendungen ohne Suchtext kombinieren und die Sortierung sowie den Seitenwechsel testen.
+
 ## Aktualisieren und Betrieb
 
 Nach Änderungen an Markdown oder Zuordnungen denselben Indexierungsbefehl ausführen, optional als NAS-Aufgabe, z. B. einmal nachts. Er liest die relevanten Texte und Metadaten, vergleicht Dokumenthashes mit Meilisearch und überträgt nur geänderte Abschnitte. Nicht mehr vorhandene Abschnitte bzw. unveröffentlichte/gelöschte Datensätze werden nach erfolgreichen Updates entfernt. Ein gewöhnlicher Seitenaufruf indexiert nichts.
@@ -93,7 +118,7 @@ Indexläufe werden in derselben Contao-Installation durch eine Dateisperre seria
 
 Unlesbare zugewiesene Dateien, fehlende UUIDs oder fehlende Aufnahmeverzeichnisse brechen den Lauf ab, bevor Dokumente gelöscht werden. Eine fehlende einzelne Markdown-Sidecar gilt dagegen als noch nicht transkribierte bzw. entfernte Geschichte. Ein vollständig leerer Bestand darf den Index nur mit explizitem `--allow-empty` leeren. `--dry-run` verändert den Suchindex nicht, benötigt aber die Verbindung zum Dienst für den Vergleich.
 
-Die Meilisearch-Suche liefert maximal 1000 Treffer (100 Seiten); Musik wird unabhängig davon in der vorhandenen Datenbank abgefragt. Das erste Indexieren kann auf dem NAS dauern. Standardmäßig läuft höchstens ein Meilisearch-Indexierungsthread; Suchanfragen bleiben unabhängig vom Lesen der Archivdateien. Den tatsächlichen Ressourcenbedarf nach dem ersten Aufbau prüfen.
+Das erste Indexieren kann auf dem NAS dauern. Standardmäßig läuft höchstens ein Meilisearch-Indexierungsthread; Suchanfragen bleiben unabhängig vom Lesen der Archivdateien. Den tatsächlichen Ressourcenbedarf nach dem ersten Aufbau prüfen.
 
 ## Später: semantische Suche
 
@@ -118,7 +143,6 @@ Das bestehende Frontendmodul **Auriga-Suche** ist jetzt die gemeinsame Suchoberf
 
 ```sh
 cd /volume1/docker/nasbrill
-sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 composer require hschottm/auriga:1.4.47 --with-all-dependencies
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console cache:clear --env=prod
 sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/contao-console assets:install public --env=prod
 ```
@@ -131,12 +155,12 @@ sudo docker exec -u www-data -w /var/www/html nasbrill-web-1 php vendor/bin/cont
 - **Abenteuer & Lexikon:** optional nur Geschichten oder Lexikon sowie Abenteuernummer (nur für Geschichten). Die Abenteuernummer filtert weder Musik noch Lexikonartikel.
 - Ein Musiktreffer entspricht einem gespielten Titel in einer konkreten Sendung. Dasselbe Stück kann daher mehrfach vorkommen; die Verwendungskennzeichnung bezieht sich auf den jeweiligen Sendungsnachweis. Die Werte entsprechen den schon in Auriga verwendeten `songtype`-IDs: 1 Musicbox, 2 Wunderwerk, 3 Hintergrundmusik.
 - Die Filter sind einklappbar; aktive Filter bleiben als entfernbare Beschriftungen sichtbar. Vollständige Suchlinks enthalten Suchzustand und Pagination und haben Vorrang vor gespeicherten Einstellungen. Die Reiter sind Formularbuttons und übernehmen auch noch nicht abgesendete Eingaben.
-- Musik verwendet die bestehende Datenbank, keine zusätzlichen Meilisearch-Dokumente. Die Suche ist eine Teilstringsuche gemäß Datenbank-Kollation, ohne Meilisearch-Tippfehlertoleranz. `%` und `_` werden als normale Zeichen behandelt.
+- Bei aktivem Musikindex gilt die Wort- und Präfixsuche mit Tippfehlertoleranz. Beliebige Teilzeichenfolgen innerhalb eines Wortes und Satzzeichen können andere Ergebnisse als die SQL-Teilstringsuche liefern.
 - Ein Ausfall von Meilisearch betrifft nur Geschichten/Lexikon; die Musiktreffer bleiben verfügbar. Fehler werden pro Ergebnisgruppe angezeigt.
 
 Zum Prüfen: einen bekannten Interpreten suchen; dann Musik → Filter → Musicbox von Cayo Coco ohne Suchbegriff; mehrere Verwendungen kombinieren; Seite 2 und Zurück testen; einen alten DPI-Link öffnen und eine Geschichte über ihren Zeitabschnitt aufrufen.
 
-Ab Version 1.4.40 werden Musiktreffer in allen Bereichen tabellarisch ausgegeben, auf schmalen Bildschirmen horizontal scrollbar. **Treffer pro Seite** bietet 10, 20, 50, 100 oder 1000 Einträge; mit **Übernehmen** wird wieder auf Seite 1 begonnen. Die Auswahl gilt für vollständige Trefferlisten aller Bereiche, bleibt in Links erhalten und ändert nicht die drei Vorschautreffer der Übersicht. Die Meilisearch-Grenze von insgesamt 1000 Treffern pro Abfrage bleibt bestehen.
+Ab Version 1.4.40 werden Musiktreffer in allen Bereichen tabellarisch ausgegeben, auf schmalen Bildschirmen horizontal scrollbar. **Treffer pro Seite** bietet 10, 20, 50, 100 oder 1000 Einträge; mit **Übernehmen** wird wieder auf Seite 1 begonnen. Die Auswahl gilt für vollständige Trefferlisten aller Bereiche, bleibt in Links erhalten und ändert nicht die drei Vorschautreffer der Übersicht.
 
 Ab Version 1.4.44 werden Suchbereich, Musikfeld, Musikverwendungen, Geschichten-/Lexikonfilter, Abenteuernummer und Seitengröße pro Frontendmodul in der Besuchersitzung gespeichert. Beim erneuten Öffnen ohne Suchparameter sind sie vorausgewählt. Suchbegriff und Seitennummer werden nicht gespeichert. Vollständige Suchlinks und alte DPI-Links bleiben unabhängig von gespeicherten Filtern. **Filter zurücksetzen** löscht die gespeicherte Auswahl und stellt Alles, alle Felder, keine Verwendungs-/Abenteuerfilter und 10 Treffer pro Seite wieder her; ein eingegebener Suchbegriff bleibt erhalten. Die Speicherung endet mit der Besuchersitzung und wird nicht geräteübergreifend synchronisiert.
 

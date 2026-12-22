@@ -3,12 +3,13 @@
 declare(strict_types=1);
 namespace Hschottm\AurigaBundle;
 
+use Hschottm\AurigaBundle\Search\MusicIndex;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /** Server-side Meilisearch integration. No API credentials or raw search HTML reach the browser. */
 final class AurigaSearchEngine
 {
-    public function __construct(private HttpClientInterface $http, private string $url, private string $key, private string $index, private string $embedder = '')
+    public function __construct(private HttpClientInterface $http, private string $url, private string $key, private string $index, private string $embedder = '', public readonly bool $musicEnabled = false)
     {
         if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $index)) throw new \InvalidArgumentException('Invalid Auriga search index name.');
     }
@@ -32,8 +33,36 @@ final class AurigaSearchEngine
         return $this->request('POST', '/indexes/'.$this->index.'/search', $options);
     }
 
+    public function searchMusic(array $options): array
+    {
+        $path = '/indexes/'.$this->index.'_music/search';
+        $result = $this->request('POST', $path, $options);
+        $last = max(1, (int) $result['totalPages']);
+        if ($options['page'] > $last) {
+            $options['page'] = $last;
+            $result = $this->request('POST', $path, $options);
+        }
+        return $result;
+    }
+
+    public function synchronizeMusic(array $documents, bool $dryRun = false): array
+    {
+        $music = clone $this;
+        $music->index .= '_music';
+        return $music->sync($documents, $dryRun, null, MusicIndex::SETTINGS, 1000);
+    }
+
     /** Caller holds the index lock. Read hashes from the actual backend, so retries recover after failures. */
     public function synchronize(array $documents, bool $dryRun = false, ?callable $progress = null): array
+    {
+        // Do not touch embedders: a future explicitly configured semantic setup survives ordinary indexing.
+        $settings = ['searchableAttributes'=>['title','text'], 'filterableAttributes'=>['kind','adventure'],
+            'sortableAttributes'=>['adventure','chapter','hour','start','id'],
+            'rankingRules'=>['sort','words','typo','proximity','attribute','exactness']];
+        return $this->sync($documents, $dryRun, $progress, $settings, 100);
+    }
+
+    private function sync(array $documents, bool $dryRun, ?callable $progress, array $settings, int $batchSize): array
     {
         $existing = [];
         $exists = $this->request('GET', '/indexes/'.$this->index, null, true) !== null;
@@ -55,16 +84,13 @@ final class AurigaSearchEngine
         $summary = ['documents'=>count($documents), 'updated'=>count($changed), 'unchanged'=>$unchanged, 'deleted'=>count($existing)];
         if ($dryRun) return $summary;
         if (!$exists) $this->wait($this->request('POST', '/indexes', ['uid'=>$this->index,'primaryKey'=>'id']));
-        // Do not touch embedders: a future explicitly configured semantic setup survives ordinary indexing.
-        $settings = ['searchableAttributes'=>['title','text'], 'filterableAttributes'=>['kind','adventure'],
-            'sortableAttributes'=>['adventure','chapter','hour','start','id'],
-            'rankingRules'=>['sort','words','typo','proximity','attribute','exactness'],
-            'displayedAttributes'=>['*'], 'pagination'=>['maxTotalHits'=>max(1, count($documents))]];
+        $settings['displayedAttributes'] = ['*'];
+        $settings['pagination'] = ['maxTotalHits'=>max(1, count($documents))];
         $current = $this->request('GET', '/indexes/'.$this->index.'/settings');
         $delta = [];
         foreach ($settings as $name=>$value) if (($current[$name] ?? null) !== $value) $delta[$name] = $value;
         if ($delta) $this->wait($this->request('PATCH', '/indexes/'.$this->index.'/settings', $delta));
-        foreach (array_chunk($changed,100) as $batch) {
+        foreach (array_chunk($changed,$batchSize) as $batch) {
             $this->wait($this->request('POST', '/indexes/'.$this->index.'/documents', $batch));
             if ($progress) $progress(count($batch));
         }

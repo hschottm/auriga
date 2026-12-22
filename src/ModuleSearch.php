@@ -93,7 +93,7 @@ final class ModuleSearch extends ModulePTW
                 $target = $this->publicPage($kind === 'lexicon' ? $this->jumpTo_lexicon : $this->jumpTo_broadcast);
                 if (!$target) throw new \RuntimeException('Missing or non-public search target page for '.$kind);
                 if ($kind === 'music') {
-                    $result = (new MusicSearch($db))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage, $state->musicSort, $state->musicDirection);
+                    $result = (new MusicSearch($db, $container->get(AurigaSearchEngine::class), $container->get('logger')))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage, $state->musicSort, $state->musicDirection);
                     $page = $result['page'];
                     $songPage = $this->publicPage($this->jumpTo_song);
                     $genres = $db->fetchAllKeyValue('SELECT id, name FROM tl_genre');

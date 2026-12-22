@@ -1,4 +1,5 @@
 parameters:
+    env(AURIGA_MUSIC_SEARCH): '0'
     env(AURIGA_SEARCH_URL): 'http://meilisearch:7700'
     env(AURIGA_SEARCH_KEY): ''
     env(AURIGA_SEARCH_ADMIN_KEY): ''
@@ -30,6 +31,7 @@ services:
             $http: '@http_client'
             $url: '%env(AURIGA_SEARCH_URL)%'
             $key: '%env(AURIGA_SEARCH_KEY)%'
+            $musicEnabled: '%env(bool:AURIGA_MUSIC_SEARCH)%'
             $index: '%env(AURIGA_SEARCH_INDEX)%'
             $embedder: '%env(AURIGA_SEARCH_EMBEDDER)%'
     auriga.search.indexer:
@@ -38,6 +40,7 @@ services:
             $http: '@http_client'
             $url: '%env(AURIGA_SEARCH_URL)%'
             $key: '%env(AURIGA_SEARCH_ADMIN_KEY)%'
+            $musicEnabled: '%env(bool:AURIGA_MUSIC_SEARCH)%'
             $index: '%env(AURIGA_SEARCH_INDEX)%'
     Hschottm\AurigaBundle\Search\SearchSources:
         arguments:

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 — 2026-12-22
+
+- Add optional Meilisearch music search with field and usage filters, sorting, pagination and SQL fallback in the unified search module.
+- Build the separate music index with `auriga:search:index --music-only` before setting `AURIGA_MUSIC_SEARCH=1`. Regular index runs then synchronize music too. Both API keys need appropriate access to the additional index.
+- No database migration from 1.5.1. See [NAS setup](examples/search-meilisearch.md#musik-auf-meilisearch-umstellen) for activation and rollback.
+
 ## 1.5.1 — 2026-12-22
 
 - Reduce crawlable music search combinations by using GET forms for sorting and marking search, filter and pagination links as nofollow.

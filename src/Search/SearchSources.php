@@ -12,6 +12,11 @@ final class SearchSources
 {
     public function __construct(private Connection $db, private string $projectDir, private string $uploadPath) {}
 
+    public function musicDocuments(): array
+    {
+        return MusicIndex::documents($this->db);
+    }
+
     public function documents(): array
     {
         if (!is_dir($this->projectDir.'/'.$this->uploadPath)) throw new \RuntimeException('Upload directory unavailable; refusing to prune the index.');

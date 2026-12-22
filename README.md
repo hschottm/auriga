@@ -738,6 +738,8 @@ with an optional per-adventure file override. See
 
 `AurigaSearchEngine` bindet Meilisearch für eine gemeinsame Volltextsuche mit Tippfehlertoleranz, Filtern und zeitmarkierten Treffern an. `auriga:search:index` aktualisiert den Index unabhängig von Seitenaufrufen. Das Frontendmodul **Auriga-Suche** lässt sich über ein normales Contao-Modul-Inhaltselement einbinden. Eine spätere hybride Suche ist vorbereitet, wird jedoch nicht automatisch aktiviert.
 
+[Musiksuche auf Meilisearch umstellen und den Index regelmäßig aktualisieren](examples/search-meilisearch.md#musik-auf-meilisearch-umstellen).
+
 [Installation, NAS-Befehle, Indexierungsumfang und Einrichtung](examples/search-meilisearch.md).
 
 Die **Auriga-Suche** vereint ab Version 1.4.39 Musik, Geschichten und Lexikon. Musikfilter für Hintergrundmusik, Wunderwerke und Musicbox von Cayo Coco unterstützen auch das Stöbern ohne Suchbegriff. Einrichtung und Umstellung der bisherigen DPI-Seite: [Gemeinsame Suche](examples/search-meilisearch.md#gemeinsame-suche-ab-version-1439).

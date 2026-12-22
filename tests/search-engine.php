@@ -98,6 +98,7 @@ if ($url=getenv('AURIGA_MEILI_TEST_URL')) {
 }
 // Render the shipped search template with Contao's real attribute object and Twig escaping.
 $twig=new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__.'/../src/Resources/contao/templates/modules'),['autoescape'=>'html','strict_variables'=>true]);
+$twig->getLoader()->addPath(__DIR__.'/../src/Resources/contao/templates', 'Contao');
 $twig->addFunction(new Twig\TwigFunction('attrs',static fn($value=null)=>new Contao\CoreBundle\String\HtmlAttributes($value)));
 $twig->getRuntime(Twig\Runtime\EscaperRuntime::class)->addSafeClass(Contao\CoreBundle\String\HtmlAttributes::class, ['html']);
 require __DIR__.'/../src/Resources/contao/languages/de/auriga_search.php';
@@ -108,7 +109,7 @@ $data=['musicSort'=>'artist','musicDirection'=>'asc','storySort'=>'relevance','s
     'results'=>[['url'=>'/sendung/broadcast/8201#test','title'=>'<script>title</script>','kind'=>'story','chapter'=>1,'hour'=>2,'time'=>'01:10–03:20','snippet'=>'<img src=x onerror=alert(1)>']]]]];
 $html=$twig->render('mod_auriga_search.html.twig',$data);
 check(!str_contains($html,'<script>') && !str_contains($html,'<img') && str_contains($html,'&lt;script&gt;'),'Escaped results and form');
-check(str_contains($html,'role="search"') && str_contains($html,'rel="next"') && str_contains($html,'01:10–03:20'),'Accessible form, pagination, times');
+check(str_contains($html,'role="search"') && str_contains($html,'rel="next nofollow"') && str_contains($html,'01:10–03:20'),'Accessible form, pagination, times');
 $rendered=Hschottm\AurigaBundle\StoryMarkdown::withStoryAnchors(Hschottm\AurigaBundle\StoryMarkdown::render(Hschottm\AurigaBundle\StoryTranscript::extract($md)),1,'fixture');
 foreach($docs as $doc)check(str_contains($rendered,'id="'.$doc['anchor'].'"'),'Search anchor exists in story rendering');
 // Load the new services through Symfony's actual YAML loader, checking all explicit arguments.

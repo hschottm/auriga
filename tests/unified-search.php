@@ -1,5 +1,8 @@
 <?php
 /** Isolated module orchestration + real DBAL/Twig/HTTP mocks. No production database. */
+namespace Contao\CoreBundle\Framework {
+    class ContaoFramework { public function initialize(): void {} }
+}
 namespace Contao {
     class Input { public static array $values=[]; public static function get($key) { return self::$values[$key] ?? null; } }
     class System { public static $container; public static function getContainer() { return self::$container; } }
@@ -43,6 +46,56 @@ $db->insert('tl_broadcast',['id'=>1,'pid'=>1,'date'=>1083448800,'chapter'=>1,'ho
 $db->insert('tl_auriga_lexicon',['id'=>1,'alias'=>'rimski','published'=>'1']);
 for($i=1;$i<=25;$i++)$db->insert('tl_broadcast_song',['id'=>$i,'pid'=>1,'title'=>sprintf('Song %02d',$i),'artist'=>'Paul &amp; Rimski','album'=>'Cayo Coco','year'=>2004,'labelcode'=>'LC100','songtype'=>$i%4]);
 $db->insert('tl_broadcast_song',['id'=>26,'pid'=>1,'title'=>'100%_literal!','artist'=>'Other','album'=>'Other','year'=>2005,'labelcode'=>'LC200','songtype'=>0]);
+$unavailable = new AurigaSearchEngine(new Symfony\Component\HttpClient\MockHttpClient(
+    new Symfony\Component\HttpClient\Response\MockResponse('', ['http_code'=>503])
+), 'http://fixture', 'key', 'auriga', musicEnabled:true);
+check((new MusicSearch($db, $unavailable))->search('Song')['totalHits']===25, 'SQL fallback on unavailable music index');
+
+if ($url=getenv('AURIGA_MEILI_TEST_URL')) {
+    $index='auriga_test_'.bin2hex(random_bytes(5));
+    $http=Symfony\Component\HttpClient\HttpClient::create();
+    $key='auriga-disposable-test-key-only';
+    $engine=new AurigaSearchEngine($http,$url,$key,$index,musicEnabled:true);
+    $read=static fn()=>Hschottm\AurigaBundle\Search\MusicIndex::documents($db);
+    $dir=sys_get_temp_dir().'/'.$index;
+    $command=new Hschottm\AurigaBundle\Command\IndexSearchCommand(
+        new Contao\CoreBundle\Framework\ContaoFramework(),
+        new Hschottm\AurigaBundle\Search\SearchSources($db,$dir,'files'),
+        new AurigaSearchEngine($http,$url,$key,$index), $dir
+    );
+    $tester=new Symfony\Component\Console\Tester\CommandTester($command);
+    try {
+        foreach ([true,false,false] as $i=>$dryRun) {
+            check($tester->execute(['--music-only'=>true,'--dry-run'=>$dryRun])===0,'Music command');
+            $summary=json_decode(substr(trim($tester->getDisplay()),7),true,512,JSON_THROW_ON_ERROR);
+            check($summary['documents']===26 && $summary['updated']===($i===2 ? 0 : 26),'Dry run, initial build and repeat before activation');
+        }
+        $indexed=new MusicSearch($db,$engine);
+        check($indexed->search('Rimskii','artist')['totalHits']===25,'Typo tolerance proves index use');
+        check($indexed->search('Paul','title')['totalHits']===0,'Restrict field');
+        check($indexed->search('','all',['musicbox','wonder'])['totalHits']===13,'Browse OR');
+        check($indexed->search('2004','year',['musicbox'])['totalHits']===7,'Year and usage');
+        foreach (Hschottm\AurigaBundle\Search\SearchRequest::MUSIC_SORTS as $column) {
+            $result=$indexed->search('Rimskii','artist',[],99,10,$column,'desc');
+            check($result['page']===3 && count($result['hits'])===5,'Last page '.$column);
+            if ($column==='title') check($result['hits'][0]['title']==='Song 05','Descending order');
+        }
+        $docs=$read();
+        array_pop($docs);
+        $docs[0]['title']='Changed';
+        $docs[0]['hash']='changed';
+        $delta=$engine->synchronizeMusic($docs);
+        check($delta['updated']===1 && $delta['deleted']===1,'Changed and removed songs');
+        check($indexed->search('Song')['totalHits']===24,'Updated index used');
+    } finally {
+        @unlink($dir.'/var/auriga-search/index.lock');
+        @rmdir($dir.'/var/auriga-search');
+        @rmdir($dir.'/var');
+        @rmdir($dir);
+        $http->request('DELETE',$url.'/indexes/'.$index.'_music',['auth_bearer'=>$key])->getContent(false);
+    }
+}
+
 $music=new MusicSearch($db);
 check($music->search('')['totalHits']===0,'No unfiltered empty database browse');
 check($music->search('','all',['musicbox'])['totalHits']===7,'Empty query collection browse');
