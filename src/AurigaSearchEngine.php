@@ -4,12 +4,13 @@ declare(strict_types=1);
 namespace Hschottm\AurigaBundle;
 
 use Hschottm\AurigaBundle\Search\MusicIndex;
+use Psr\Log\{LoggerInterface, NullLogger};
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /** Server-side Meilisearch integration. No API credentials or raw search HTML reach the browser. */
 final class AurigaSearchEngine
 {
-    public function __construct(private HttpClientInterface $http, private string $url, private string $key, private string $index, private string $embedder = '', public readonly bool $musicEnabled = false)
+    public function __construct(private HttpClientInterface $http, private string $url, private string $key, private string $index, private string $embedder = '', public readonly bool $musicEnabled = false, public readonly LoggerInterface $logger = new NullLogger())
     {
         if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $index)) throw new \InvalidArgumentException('Invalid Auriga search index name.');
     }

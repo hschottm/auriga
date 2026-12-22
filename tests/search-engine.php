@@ -116,6 +116,7 @@ foreach($docs as $doc)check(str_contains($rendered,'id="'.$doc['anchor'].'"'),'S
 $c=new Symfony\Component\DependencyInjection\ContainerBuilder();
 $c->setParameter('kernel.project_dir','/tmp/auriga-search-fixture');$c->setParameter('contao.upload_path','files');
 foreach(['http_client','database_connection','contao.framework'] as $name)$c->register($name)->setSynthetic(true);
+$c->register('logger',Psr\Log\NullLogger::class)->setPublic(false);
 $loader=new Symfony\Component\DependencyInjection\Loader\YamlFileLoader($c,new Symfony\Component\Config\FileLocator(__DIR__.'/../src/Resources/config'));
 $loader->load('services.yml');
 check($c->getDefinition(AurigaSearchEngine::class)->isPublic(),'Engine available to Contao module');
@@ -126,4 +127,7 @@ require_once __DIR__.'/../src/Resources/contao/modules/ModulePTW.php';
 check(class_exists(Hschottm\AurigaBundle\ModuleSearch::class), 'Frontend module loads against actual Contao');
 $c->getDefinition(Hschottm\AurigaBundle\Command\IndexSearchCommand::class)->setPublic(true);
 $c->compile();
+check(!$c->has('logger'), 'Logger stays private after compilation');
+$c->set('http_client',$mock);
+check($c->get(AurigaSearchEngine::class)->logger instanceof Psr\Log\NullLogger, 'Search service receives private logger');
 echo "OK: Contao module class and compiled Symfony service container\n";

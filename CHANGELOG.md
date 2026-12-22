@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1 — 2026-12-22
+
+- Fix frontend search crashes when Symfony removes the private logger from the public container. Inject it into the search service for music fallback and group error handling.
+- Clear the production cache after upgrading from 1.6.0. No migration or reindex is needed.
+
 ## 1.6.0 — 2026-12-22
 
 - Add optional Meilisearch music search with field and usage filters, sorting, pagination and SQL fallback in the unified search module.

@@ -138,7 +138,7 @@ $client=new MockHttpClient(static function($method,$url,$options)use(&$requests,
     return new MockResponse(json_encode(['totalHits'=>12,'totalPages'=>2,'hits'=>array_fill(0,10,['kind'=>$kind,'recordId'=>1,'title'=>'Rimski','chapter'=>1,'hour'=>2,'time'=>'17:17–19:50','anchor'=>'auriga-story-1-1037','text'=>'Paul trifft Rimski.'])]));
 });
 $c=new Symfony\Component\DependencyInjection\Container();
-$c->set('database_connection',$db);$c->set('logger',new Psr\Log\NullLogger());
+$c->set('database_connection',$db);
 $c->set(AurigaSearchEngine::class,new AurigaSearchEngine($client,'http://fixture','secret','auriga'));
 Contao\System::$container=$c;
 Contao\PageModel::$pages=[1=>new Contao\PageModel('/sendung'),2=>new Contao\PageModel('/lexikon'),3=>new Contao\PageModel('/song')];
@@ -155,6 +155,10 @@ $run=static function(array $input, bool $keepSession = false) {
     (new ReflectionMethod($module,'compile'))->invoke($module);
     return $module->Template->getData();
 };
+// The production container does not expose a public logger.
+check(!$c->has('logger'), 'Logger is private');
+$choko=$run(['af'=>'all','amd'=>'desc','ams'=>'title','ap'=>1,'aq'=>'Choko','ar'=>10,'as'=>'music','av'=>1]);
+check($choko['groups'][0]['error']==='' && $choko['groups'][0]['total']===0, 'Choko returns an empty result without a public logger');
 $data=$run(['aq'=>'Rimski']);
 check(array_column($data['groups'],'kind')===['music','story','lexicon'],'All search produces separate groups');
 foreach($data['groups'] as $g)check(count($g['results'])===3 && $g['more']!=='','Each group has preview and more link');

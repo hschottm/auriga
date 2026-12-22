@@ -33,6 +33,7 @@ services:
             $key: '%env(AURIGA_SEARCH_KEY)%'
             $musicEnabled: '%env(bool:AURIGA_MUSIC_SEARCH)%'
             $index: '%env(AURIGA_SEARCH_INDEX)%'
+            $logger: '@logger'
             $embedder: '%env(AURIGA_SEARCH_EMBEDDER)%'
     auriga.search.indexer:
         class: Hschottm\AurigaBundle\AurigaSearchEngine

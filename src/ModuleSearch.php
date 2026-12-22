@@ -77,6 +77,7 @@ final class ModuleSearch extends ModulePTW
         }
         $container = System::getContainer();
         $db = $container->get('database_connection');
+        $engine = $container->get(AurigaSearchEngine::class);
         $routes = new BroadcastRoutes($db);
         $groups = [];
         $kinds = $state->scope === 'music' ? ['music'] : ($state->scope === 'text' ? [] : ['music']);
@@ -93,12 +94,12 @@ final class ModuleSearch extends ModulePTW
                 $target = $this->publicPage($kind === 'lexicon' ? $this->jumpTo_lexicon : $this->jumpTo_broadcast);
                 if (!$target) throw new \RuntimeException('Missing or non-public search target page for '.$kind);
                 if ($kind === 'music') {
-                    $result = (new MusicSearch($db, $container->get(AurigaSearchEngine::class), $container->get('logger')))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage, $state->musicSort, $state->musicDirection);
+                    $result = (new MusicSearch($db, $engine, $engine->logger))->search($state->query, $state->field, $state->uses, $page, $preview ? 10 : $state->perPage, $state->musicSort, $state->musicDirection);
                     $page = $result['page'];
                     $songPage = $this->publicPage($this->jumpTo_song);
                     $genres = $db->fetchAllKeyValue('SELECT id, name FROM tl_genre');
                 } else {
-                    $result = $container->get(AurigaSearchEngine::class)->search($state->query, $kind, $kind === 'story' ? $state->adventure : 0, $page, $preview ? 10 : $state->perPage, $state->storySort);
+                    $result = $engine->search($state->query, $kind, $kind === 'story' ? $state->adventure : 0, $page, $preview ? 10 : $state->perPage, $state->storySort);
                 }
                 foreach ($result['hits'] ?? [] as $hit) {
                     if ($kind === 'music') {
@@ -137,7 +138,7 @@ final class ModuleSearch extends ModulePTW
                     if ($page < $last) $group['next'] = $state->url($base, array_merge($changes, ['ap'=>$page+1]));
                 }
             } catch (\Throwable $e) {
-                $container->get('logger')->error('Auriga search group unavailable.', ['kind'=>$kind,'exception'=>$e]);
+                $engine->logger->error('Auriga search group unavailable.', ['kind'=>$kind,'exception'=>$e]);
                 $group['error'] = $labels['unavailable'];
             }
             $groups[] = $group;
