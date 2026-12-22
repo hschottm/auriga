@@ -64,9 +64,14 @@ final class SearchRequest
             'aa'=>$this->adventure, 'ar'=>$this->perPage, 'ams'=>$this->musicSort, 'amd'=>$this->musicDirection, 'ats'=>$this->storySort];
     }
 
+    public function parameters(array $changes = []): array
+    {
+        return array_replace(['av'=>1, 'aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage, 'ams'=>$this->musicSort, 'amd'=>$this->musicDirection, 'ats'=>$this->storySort], $changes);
+    }
+
     public function url(string $base, array $changes = []): string
     {
-        $state = array_replace(['av'=>1, 'aq'=>$this->query, 'as'=>$this->scope, 'ak'=>$this->kind, 'af'=>$this->field, 'au'=>$this->uses, 'aa'=>$this->adventure ?: '', 'ap'=>$this->page, 'ar'=>$this->perPage, 'ams'=>$this->musicSort, 'amd'=>$this->musicDirection, 'ats'=>$this->storySort], $changes);
+        $state = $this->parameters($changes);
         return $base.(str_contains($base, '?') ? '&' : '?').http_build_query($state, '', '&', PHP_QUERY_RFC3986);
     }
 }

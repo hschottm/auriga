@@ -39,6 +39,7 @@
 .auriga-unified-search .auriga-page-size .auriga-search-hint{flex-basis:100%}
 .auriga-unified-search .auriga-music-table-wrap{overflow-x:auto;max-width:100%;margin-block:1rem;-webkit-overflow-scrolling:touch}
 .auriga-unified-search .auriga-music-table{width:100%;min-width:60rem;border-collapse:collapse}
+.auriga-unified-search .auriga-music-table th button{background:transparent;color:inherit;border:0;padding:0;text-decoration:underline;text-align:inherit}
 .auriga-unified-search .auriga-music-table th{border-bottom:3px solid #212529;text-align:left;background:transparent}
 .auriga-unified-search .auriga-music-table td,.auriga-unified-search .auriga-music-table th{padding:.75rem;vertical-align:middle}
 .auriga-unified-search .auriga-music-table tbody tr:nth-child(odd){background:#f2f2f2}

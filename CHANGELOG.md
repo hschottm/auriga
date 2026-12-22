@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 — 2026-12-22
+
+- Reduce crawlable music search combinations by using GET forms for sorting and marking search, filter and pagination links as nofollow.
+- Preserve existing search URLs, page size and multiple usage filters. Refresh assets and clear the Contao cache. No database migration or reindex is needed when upgrading from 1.5.0.
+
 ## 1.5.0 — 2026-12-17
 
 - Add continuous story playback to adventure overviews for members with archive access. Use existing protected recordings and story ranges in chapter and hour order.

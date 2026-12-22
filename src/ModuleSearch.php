@@ -44,8 +44,10 @@ final class ModuleSearch extends ModulePTW
         $musicHeaders = [];
         foreach (SearchRequest::MUSIC_SORTS as $field) {
             $active = $state->musicSort === $field;
+            $sort = ['as'=>'music','ams'=>$field,'amd'=>$active && $state->musicDirection === 'asc' ? 'desc' : 'asc','ap'=>1];
             $musicHeaders[$field] = [
-                'url'=>$state->url($base, ['as'=>'music','ams'=>$field,'amd'=>$active && $state->musicDirection === 'asc' ? 'desc' : 'asc','ap'=>1]),
+                'url'=>$state->url($base, $sort),
+                'parameters'=>$state->parameters($sort),
                 'aria'=>$active ? ($state->musicDirection === 'asc' ? 'ascending' : 'descending') : 'none',
                 'arrow'=>$active ? ($state->musicDirection === 'asc' ? '↑' : '↓') : '↕',
             ];

@@ -59,7 +59,7 @@
       <button type="submit" name="as" value="{{ scope }}">{{ labels.apply }}</button>
     </details>
   </form>
-  {% if chips %}<ul class="auriga-search-chips" aria-label="{{ labels.activeFilters }}">{% for chip in chips %}<li><a href="{{ chip.url }}" aria-label="{{ labels.remove }}: {{ chip.label }}">{{ chip.label }} <span aria-hidden="true">×</span></a></li>{% endfor %}</ul>{% endif %}
+  {% if chips %}<ul class="auriga-search-chips" aria-label="{{ labels.activeFilters }}">{% for chip in chips %}<li><a rel="nofollow" href="{{ chip.url }}" aria-label="{{ labels.remove }}: {{ chip.label }}">{{ chip.label }} <span aria-hidden="true">×</span></a></li>{% endfor %}</ul>{% endif %}
   {% endblock %}
   {% block search_results %}
   {% if error %}<p role="alert">{{ error }}</p>
@@ -76,18 +76,29 @@
             <caption>{{ labels.musicResults }}</caption>
             <thead class="border-top-0 border-start-0 border-end-0 border-dark border-3"><tr>
               {% for field in ['broadcast','usage','title','artist','album','year','labelcode'] %}
-              <th{% if field == 'album' %} colspan="2" scope="colgroup"{% else %} scope="col"{% endif %} aria-sort="{{ musicHeaders[field].aria }}"><a href="{{ musicHeaders[field].url }}">{{ labels[field] }} <span aria-hidden="true">{{ musicHeaders[field].arrow }}</span></a></th>
+              <th{% if field == 'album' %} colspan="2" scope="colgroup"{% else %} scope="col"{% endif %} aria-sort="{{ musicHeaders[field].aria }}">
+                <form method="get" action="{{ action }}">
+                  {% for name, value in musicHeaders[field].parameters %}
+                    {% if value is iterable %}
+                      {% for item in value %}<input type="hidden" name="{{ name }}[]" value="{{ item }}">{% endfor %}
+                    {% else %}
+                      <input type="hidden" name="{{ name }}" value="{{ value }}">
+                    {% endif %}
+                  {% endfor %}
+                  <button type="submit">{{ labels[field] }} <span aria-hidden="true">{{ musicHeaders[field].arrow }}</span></button>
+                </form>
+              </th>
               {% endfor %}<th scope="col">{{ labels.genres }}</th>
             </tr></thead>
             <tbody>{% for result in group.results %}<tr>
               <td><a href="{{ result.broadcastUrl }}">{{ labels.adventureShort }} {{ result.adventure }} · {{ labels.chapter }} {{ result.chapter }} · {{ labels.hour }} {{ result.hour }}</a></td>
-              <td>{% if result.usage %}<a href="{{ result.usageUrl }}" title="{{ labels[result.usage] }}"><img class="auriga-music-icon" width="28" height="28" src="bundles/hschottmauriga/images/{{ result.usage == 'wonder' ? 'music-wonder.svg' : (result.usage == 'musicbox' ? 'musicbox.svg' : 'music-background.svg') }}" alt="{{ labels[result.usage] }}"></a>{% endif %}</td>
-              <td><a href="{{ result.titleUrl }}">{{ result.title }}</a> {% include '@Contao/auriga_spotify_link.html.twig' with {title: result.title, artist: result.artist} only %}</td>
-              <td><a href="{{ result.artistUrl }}">{{ result.artist }}</a></td>
+              <td>{% if result.usage %}<a rel="nofollow" href="{{ result.usageUrl }}" title="{{ labels[result.usage] }}"><img class="auriga-music-icon" width="28" height="28" src="bundles/hschottmauriga/images/{{ result.usage == 'wonder' ? 'music-wonder.svg' : (result.usage == 'musicbox' ? 'musicbox.svg' : 'music-background.svg') }}" alt="{{ labels[result.usage] }}"></a>{% endif %}</td>
+              <td><a rel="nofollow" href="{{ result.titleUrl }}">{{ result.title }}</a> {% include '@Contao/auriga_spotify_link.html.twig' with {title: result.title, artist: result.artist} only %}</td>
+              <td><a rel="nofollow" href="{{ result.artistUrl }}">{{ result.artist }}</a></td>
               <td class="cover"><a href="{{ result.url }}"><img src="{{ result.coverUrl }}" alt="{{ result.album }}" width="64" height="64" loading="lazy"></a></td>
-              <td><a href="{{ result.albumUrl }}">{{ result.album }}</a></td>
-              <td><a href="{{ result.yearUrl }}">{{ result.year ?: '–' }}</a></td>
-              <td><a href="{{ result.labelcodeUrl }}">{{ result.labelcode }}</a></td>
+              <td><a rel="nofollow" href="{{ result.albumUrl }}">{{ result.album }}</a></td>
+              <td><a rel="nofollow" href="{{ result.yearUrl }}">{{ result.year ?: '–' }}</a></td>
+              <td><a rel="nofollow" href="{{ result.labelcodeUrl }}">{{ result.labelcode }}</a></td>
               <td><a href="{{ result.url }}">{{ result.genreNames|join('/') }}</a></td>
             </tr>{% endfor %}</tbody>
           </table>
@@ -104,8 +115,8 @@
       {% endfor %}
       </ol>
       {% endif %}
-      {% if group.more %}<a class="auriga-search-more" href="{{ group.more }}">{{ labels.more }}: {{ group.title }} →</a>{% endif %}
-      {% if group.previous or group.next %}<nav class="auriga-search-pagination" aria-label="{{ group.title }}: {{ labels.pagination }}">{% if group.previous %}<a rel="prev" href="{{ group.previous }}">← {{ labels.previous }}</a>{% endif %}{% if group.next %}<a rel="next" href="{{ group.next }}">{{ labels.next }} →</a>{% endif %}</nav>{% endif %}
+      {% if group.more %}<a class="auriga-search-more" rel="nofollow" href="{{ group.more }}">{{ labels.more }}: {{ group.title }} →</a>{% endif %}
+      {% if group.previous or group.next %}<nav class="auriga-search-pagination" aria-label="{{ group.title }}: {{ labels.pagination }}">{% if group.previous %}<a rel="prev nofollow" href="{{ group.previous }}">← {{ labels.previous }}</a>{% endif %}{% if group.next %}<a rel="next nofollow" href="{{ group.next }}">{{ labels.next }} →</a>{% endif %}</nav>{% endif %}
       {% endif %}
     </section>
     {% endfor %}

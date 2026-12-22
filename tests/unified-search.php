@@ -169,8 +169,15 @@ foreach([$data,$browse,$detail,$legacy,$run([]),$run(['aq'=>'x']),$run(['aq'=>['
 $tableHtml=$twig->render('mod_auriga_search.html.twig',$sized);
 $dom=new DOMDocument();@$dom->loadHTML('<?xml encoding="utf-8" ?>'.$tableHtml);$xp=new DOMXPath($dom);
 check($xp->query('//table/tbody/tr')->length===20 && $xp->query('//table/thead/tr/th')->length===8,'Music rendered as compact semantic table');
-check($xp->query('//th[@aria-sort="ascending"]/a')->length===1, 'Active header exposes accessible sort direction');
+check($xp->query('//th[@aria-sort="ascending"]/form/button')->length===1, 'Active header exposes accessible sort direction');
+check($xp->query('//thead//a')->length===0 && $xp->query('//thead//form[@method="get"]')->length===7, 'Sort controls do not expose crawlable URLs');
+check($xp->query('//thead//input[@name="ar" and @value="20"]')->length===7, 'Sort forms retain page size');
+check($xp->query('//tbody//a[contains(@href,"aq=") and not(@rel="nofollow")]')->length===0, 'Search pivots are marked nofollow');
 check($xp->query('//select[@name="ar"]/option[@selected and @value="20"]')->length===1,'Selected size rendered');
+$multi=$run(['as'=>'music','au'=>['musicbox','wonder']]);
+@$dom->loadHTML('<?xml encoding="utf-8" ?>'.$twig->render('mod_auriga_search.html.twig',$multi));
+$xp=new DOMXPath($dom);
+check($xp->query('//thead//form[input[@name="au[]" and @value="musicbox"] and input[@name="au[]" and @value="wonder"]]')->length===7, 'Every sort retains both usage filters');
 $html=$twig->render('mod_auriga_search.html.twig',$browse);
 check(str_contains($html,'value="musicbox" checked') && str_contains($html,'Filter (1)') && str_contains($html,'Musicbox von Cayo Coco'),'Visible collection state');
 $fixture=$data;$fixture['groups'][0]['results'][0]['artist']='<script>alert(1)</script>';
